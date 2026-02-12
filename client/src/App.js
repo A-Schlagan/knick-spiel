@@ -75,7 +75,7 @@ function App() {
         <div className="card">
           <p>Введи своё имя!</p>
           <input 
-            placeholder="Dein Name" 
+            placeholder="Твоё имя" 
             onChange={(e) => setName(e.target.value)} 
             onKeyDown={(e) => e.key === 'Enter' && joinGame()}
           />
@@ -127,7 +127,7 @@ function App() {
             
             <textarea
               rows="4"
-              placeholder="Schreibe hier deine Antwort..."
+              placeholder="Пиши здесь..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
