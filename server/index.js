@@ -8,7 +8,6 @@ app.use(cors());
 
 const server = http.createServer(app);
 
-// Erlaube Zugriff von überall (für Render/Vercel wichtig)
 const io = new Server(server, {
   cors: {
     origin: "*",
@@ -17,18 +16,17 @@ const io = new Server(server, {
 });
 
 const PROMPTS = [
-  "Wer?",
-  "Mit wem?",
-  "Wo?",
-  "Was haben sie gemacht?",
-  "Was haben sie gesagt?",
-  "Wie hat es geendet?"
+  "Кто?",
+  "С кем?",
+  "Где?",
+  "Что делали?",
+  "Что сказали?",
+  "Чем всё закончилось?"
 ];
 
-// --- GLOBALE SPIELVARIIABLE (Nur ein Spiel für alle) ---
 let gameState = {
   players: [],
-  state: 'LOBBY', // LOBBY, PLAYING, RESULTS
+  state: 'LOBBY', 
   stories: [], 
   currentRound: 0,
   inputsReceived: 0

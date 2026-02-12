@@ -3,16 +3,15 @@ import io from 'socket.io-client';
 import QRCode from 'react-qr-code';
 import './App.css';
 
-// HIER DEINE RENDER-URL EINTRAGEN (ohne / am Ende):
 const socket = io.connect("https://knick-spiel.onrender.com"); 
 
 const PROMPTS = [
-  "Wer? (z.B. Ein trauriger Clown)",
-  "Mit wem? (z.B. mit Batman)",
-  "Wo? (z.B. in der Sauna)",
-  "Was haben sie gemacht? (z.B. Socken gestrickt)",
-  "Was haben sie gesagt? (z.B. 'Das juckt aber!')",
-  "Wie hat es geendet? (z.B. Sie haben geheiratet)"
+  "Кто? (например: грустный клоун)",
+  "С кем? (например: с Бэтменом)",
+  "Где? (например: в сауне)",
+  "Что они делали? (например: вязали носки)",
+  "Что они сказали? (например: «Но это же щекочет!»)",
+  "Чем всё закончилось? (например: они поженились)"
 ];
 
 function App() {
@@ -46,7 +45,7 @@ function App() {
 
   const joinGame = () => {
     if (name) {
-      socket.emit("join_game", name); // Kein Raum-Code mehr nötig
+      socket.emit("join_game", name); 
       setIsJoined(true);
     }
   };
@@ -57,7 +56,7 @@ function App() {
 
   const submitInput = () => {
     if (input.trim() !== "") {
-      socket.emit("submit_input", { text: input }); // Kein Raum-Code mehr nötig
+      socket.emit("submit_input", { text: input }); 
       setHasSubmitted(true);
     }
   };
@@ -72,15 +71,15 @@ function App() {
   if (!isJoined) {
     return (
       <div className="container center">
-        <h1>🖊️ Chepuha Global</h1>
+        <h1> Дайте мне бумажку, вытереть какашку 💩 </h1>
         <div className="card">
-          <p>Gib deinen Namen ein und spiel mit!</p>
+          <p>Введи своё имя!</p>
           <input 
             placeholder="Dein Name" 
             onChange={(e) => setName(e.target.value)} 
             onKeyDown={(e) => e.key === 'Enter' && joinGame()}
           />
-          <button onClick={joinGame}>Beitreten</button>
+          <button onClick={joinGame}>Врывайся в игру! ✅</button>
         </div>
       </div>
     );
@@ -90,22 +89,22 @@ function App() {
   if (game && game.state === 'LOBBY') {
     return (
       <div className="container center">
-        <h2>Alle warten auf den Start...</h2>
+        <h2>Ждём начала…...</h2>
         <div className="qr-box">
           {/* QR Code zeigt einfach auf die aktuelle Seite */}
           <QRCode value={window.location.href} size={128} />
-          <p>Scan to join</p>
+          <p>Донат! 😁</p>
         </div>
         
         <div className="player-list">
-          <h3>Spieler ({game.players.length}):</h3>
+          <h3>Игрок ({game.players.length}):</h3>
           {game.players.map((p, i) => <div key={i} className="badge">{p.name}</div>)}
         </div>
 
         {game.players.length >= 2 ? (
-          <button className="btn-start" onClick={startGame}>Spiel starten!</button>
+          <button className="btn-start" onClick={startGame}>Поехали!</button>
         ) : (
-          <p>Warte auf mindestens 2 Spieler...</p>
+          <p>Ожидаем минимум 2 игроков…</p>
         )}
       </div>
     );
@@ -118,12 +117,12 @@ function App() {
     return (
       <div className="container center">
         <div className="progress-bar">
-          Runde {game.currentRound + 1} von {PROMPTS.length}
+          Раунд {game.currentRound + 1} von {PROMPTS.length}
         </div>
 
         {!hasSubmitted ? (
           <div className="card">
-            <h3>Die Frage:</h3>
+            <h3>Вопрос:</h3>
             <h2 className="highlight">{currentPrompt}</h2>
             
             <textarea
@@ -137,7 +136,7 @@ function App() {
         ) : (
           <div className="waiting-screen">
             <div className="spinner">⏳</div>
-            <h2>Warten auf die anderen...</h2>
+            <h2>Ждём остальных...</h2>
             <p>{game.inputsReceived} / {game.players.length} fertig</p>
           </div>
         )}
@@ -149,11 +148,11 @@ function App() {
   if (game && game.state === 'RESULTS') {
     return (
       <div className="container">
-        <h1>🎉 Die Geschichten 🎉</h1>
+        <h1>🎉 Истории 🎉</h1>
         <div className="stories-grid">
           {game.stories.map((story, i) => (
             <div key={i} className="story-card">
-              <h3>Geschichte #{i + 1}</h3>
+              <h3>История #{i + 1}</h3>
               <p>
                 {story.parts.map((part, idx) => (
                   <span key={idx}>
@@ -164,12 +163,12 @@ function App() {
             </div>
           ))}
         </div>
-        <button onClick={resetGame}>Neue Runde starten</button>
+        <button onClick={resetGame}>Начать новый раунд</button>
       </div>
     );
   }
 
-  return <div>Verbinde zum Server...</div>;
+  return <div>Соединение с сервером…...</div>;
 }
 
 export default App;
