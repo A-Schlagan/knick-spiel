@@ -7,6 +7,8 @@ const app = express();
 app.use(cors());
 
 const server = http.createServer(app);
+
+// Erlaube Zugriff von überall (für Render/Vercel wichtig)
 const io = new Server(server, {
   cors: {
     origin: "*",
@@ -23,95 +25,112 @@ const PROMPTS = [
   "Wie hat es geendet?"
 ];
 
-const games = {};
+// --- GLOBALE SPIELVARIIABLE (Nur ein Spiel für alle) ---
+let gameState = {
+  players: [],
+  state: 'LOBBY', // LOBBY, PLAYING, RESULTS
+  stories: [], 
+  currentRound: 0,
+  inputsReceived: 0
+};
 
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
 
-  // Raum erstellen / beitreten
-  socket.on('join_room', (roomCode, playerName) => {
-    socket.join(roomCode);
-    
-    if (!games[roomCode]) {
-      games[roomCode] = {
-        players: [],
-        state: 'LOBBY', // LOBBY, PLAYING, RESULTS
-        stories: [], // Array von Geschichten
-        currentRound: 0,
-        inputsReceived: 0
-      };
-    }
+  // Wenn sich jemand verbindet, schicken wir ihm direkt den aktuellen Stand
+  socket.emit('update_game', gameState);
 
-    const game = games[roomCode];
-    // Spieler hinzufügen
-    game.players.push({ id: socket.id, name: playerName });
+  // 1. Spieler tritt bei
+  socket.on('join_game', (playerName) => {
+    // Prüfen, ob Spieler schon drin ist (um Doppelungen zu vermeiden)
+    const existingPlayer = gameState.players.find(p => p.id === socket.id);
     
-    // Update an alle im Raum
-    io.to(roomCode).emit('update_game', game);
+    if (!existingPlayer) {
+      gameState.players.push({ id: socket.id, name: playerName });
+    } else {
+      // Name aktualisieren falls geändert
+      existingPlayer.name = playerName;
+    }
+    
+    // Update an ALLE senden
+    io.emit('update_game', gameState);
   });
 
-  // Spiel starten
-  socket.on('start_game', (roomCode) => {
-    const game = games[roomCode];
-    if (game && game.players.length >= 2) { // Zum Testen reichen 2, später 5
-      game.state = 'PLAYING';
-      game.currentRound = 0;
+  // 2. Spiel starten
+  socket.on('start_game', () => {
+    if (gameState.players.length >= 2) { 
+      gameState.state = 'PLAYING';
+      gameState.currentRound = 0;
+      gameState.inputsReceived = 0;
       
-      // Für jeden Spieler wird eine Geschichte initialisiert
-      game.stories = game.players.map((_, index) => ({
+      // Geschichten initialisieren (so viele wie Spieler)
+      gameState.stories = gameState.players.map((_, index) => ({
         id: index,
-        parts: [] // Hier kommen die Antworten rein
+        parts: []
       }));
 
-      io.to(roomCode).emit('update_game', game);
+      io.emit('update_game', gameState);
     }
   });
 
-  // Antwort senden
-  socket.on('submit_input', ({ roomCode, text }) => {
-    const game = games[roomCode];
-    if (!game) return;
+  // 3. Antwort empfangen
+  socket.on('submit_input', ({ text }) => {
+    // Finde heraus, wer gesendet hat
+    const playerIndex = gameState.players.findIndex(p => p.id === socket.id);
+    if (playerIndex === -1) return;
 
-    // Finde heraus, welche Geschichte dieser Spieler gerade bearbeitet
-    // Logik: Story Index rotiert basierend auf Spieler Index und Runde
-    const playerIndex = game.players.findIndex(p => p.id === socket.id);
-    const storyIndex = (playerIndex + game.currentRound) % game.players.length;
+    // Logik: Wer schreibt an welcher Geschichte?
+    const storyIndex = (playerIndex + gameState.currentRound) % gameState.players.length;
 
     // Antwort speichern
-    game.stories[storyIndex].parts.push({
-      prompt: PROMPTS[game.currentRound],
+    gameState.stories[storyIndex].parts.push({
+      prompt: PROMPTS[gameState.currentRound],
       text: text,
-      author: game.players[playerIndex].name
+      author: gameState.players[playerIndex].name
     });
 
-    game.inputsReceived++;
+    gameState.inputsReceived++;
 
-    // Prüfen, ob alle geantwortet haben
-    if (game.inputsReceived >= game.players.length) {
-      game.inputsReceived = 0;
-      game.currentRound++;
+    // Haben alle geantwortet?
+    if (gameState.inputsReceived >= gameState.players.length) {
+      gameState.inputsReceived = 0;
+      gameState.currentRound++;
 
-      // Spiel zu Ende?
-      if (game.currentRound >= PROMPTS.length) {
-        game.state = 'RESULTS';
+      // Spiel vorbei?
+      if (gameState.currentRound >= PROMPTS.length) {
+        gameState.state = 'RESULTS';
       }
 
-      // Kurze Pause simulieren, dann Update senden
+      // Kurze Pause, dann nächste Runde
       setTimeout(() => {
-        io.to(roomCode).emit('update_game', game);
-      }, 1000); // 1 Sekunde Pause für Spannung
+        io.emit('update_game', gameState);
+      }, 1000);
     } else {
-      // Nur Status-Update (z.B. "3/5 fertig")
-      io.to(roomCode).emit('update_game', game);
+      // Nur Status-Update
+      io.emit('update_game', gameState);
     }
+  });
+
+  // 4. Reset (Neues Spiel)
+  socket.on('reset_game', () => {
+    gameState.state = 'LOBBY';
+    gameState.currentRound = 0;
+    gameState.inputsReceived = 0;
+    gameState.stories = [];
+    // Spieler bleiben drin!
+    io.emit('update_game', gameState);
   });
 
   socket.on('disconnect', () => {
-    // Hier müsste man Cleanup-Logik einbauen (User entfernen, Spiel abbrechen etc.)
+    // Optional: Spieler entfernen, wenn er geht (nur in der Lobby)
+    if (gameState.state === 'LOBBY') {
+      gameState.players = gameState.players.filter(p => p.id !== socket.id);
+      io.emit('update_game', gameState);
+    }
     console.log('User disconnected', socket.id);
   });
 });
 
 server.listen(3001, () => {
-  console.log('SERVER RUNNING ON PORT 3001');
+  console.log('GLOBAL SERVER RUNNING ON PORT 3001');
 });

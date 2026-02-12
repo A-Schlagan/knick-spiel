@@ -3,7 +3,8 @@ import io from 'socket.io-client';
 import QRCode from 'react-qr-code';
 import './App.css';
 
-const socket = io.connect("https://knick-spiel.onrender.com");
+// HIER DEINE RENDER-URL EINTRAGEN (ohne / am Ende):
+const socket = io.connect("https://knick-spiel.onrender.com"); 
 
 const PROMPTS = [
   "Wer? (z.B. Ein trauriger Clown)",
@@ -15,7 +16,6 @@ const PROMPTS = [
 ];
 
 function App() {
-  const [room, setRoom] = useState("");
   const [name, setName] = useState("");
   const [game, setGame] = useState(null);
   const [input, setInput] = useState("");
@@ -25,31 +25,45 @@ function App() {
   useEffect(() => {
     socket.on("update_game", (data) => {
       setGame(data);
+      
+      // Wenn eine neue Runde beginnt, Input leeren
       if (data.state === 'PLAYING') {
-        // Reset für die neue Runde
-        // Wir prüfen, ob die Runde sich erhöht hat
-        setHasSubmitted(false);
-        setInput("");
+        // Kleiner Hack: Wir resetten nur, wenn wir noch nicht submitted haben für die *neue* Runde
+        // Aber hier einfachheitshalber:
+        if (data.inputsReceived === 0) {
+             setHasSubmitted(false);
+             setInput("");
+        }
+      }
+      
+      // Falls das Spiel resetet wurde (Lobby), auch lokal resetten
+      if (data.state === 'LOBBY') {
+          setHasSubmitted(false);
+          setInput("");
       }
     });
   }, []);
 
-  const joinRoom = () => {
-    if (name && room) {
-      socket.emit("join_room", room, name);
+  const joinGame = () => {
+    if (name) {
+      socket.emit("join_game", name); // Kein Raum-Code mehr nötig
       setIsJoined(true);
     }
   };
 
   const startGame = () => {
-    socket.emit("start_game", room);
+    socket.emit("start_game");
   };
 
   const submitInput = () => {
     if (input.trim() !== "") {
-      socket.emit("submit_input", { roomCode: room, text: input });
+      socket.emit("submit_input", { text: input }); // Kein Raum-Code mehr nötig
       setHasSubmitted(true);
     }
+  };
+  
+  const resetGame = () => {
+      socket.emit("reset_game");
   };
 
   // --- RENDERING ---
@@ -58,17 +72,15 @@ function App() {
   if (!isJoined) {
     return (
       <div className="container center">
-        <h1> Nonsense</h1>
+        <h1>🖊️ Chepuha Global</h1>
         <div className="card">
+          <p>Gib deinen Namen ein und spiel mit!</p>
           <input 
             placeholder="Dein Name" 
             onChange={(e) => setName(e.target.value)} 
+            onKeyDown={(e) => e.key === 'Enter' && joinGame()}
           />
-          <input 
-            placeholder="Raum Code (z.B. 1234)" 
-            onChange={(e) => setRoom(e.target.value)} 
-          />
-          <button onClick={joinRoom}>Beitreten</button>
+          <button onClick={joinGame}>Beitreten</button>
         </div>
       </div>
     );
@@ -78,10 +90,11 @@ function App() {
   if (game && game.state === 'LOBBY') {
     return (
       <div className="container center">
-        <h2>Raum: {room}</h2>
+        <h2>Alle warten auf den Start...</h2>
         <div className="qr-box">
+          {/* QR Code zeigt einfach auf die aktuelle Seite */}
           <QRCode value={window.location.href} size={128} />
-          <p>https://knick-spiel.vercel.app/</p>
+          <p>Scan to join</p>
         </div>
         
         <div className="player-list">
@@ -92,7 +105,7 @@ function App() {
         {game.players.length >= 2 ? (
           <button className="btn-start" onClick={startGame}>Spiel starten!</button>
         ) : (
-          <p>Warte auf mehr Spieler...</p>
+          <p>Warte auf mindestens 2 Spieler...</p>
         )}
       </div>
     );
@@ -151,12 +164,12 @@ function App() {
             </div>
           ))}
         </div>
-        <button onClick={() => window.location.reload()}>Neue Runde</button>
+        <button onClick={resetGame}>Neue Runde starten</button>
       </div>
     );
   }
 
-  return <div>Lade...</div>;
+  return <div>Verbinde zum Server...</div>;
 }
 
 export default App;
