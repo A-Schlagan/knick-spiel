@@ -25,17 +25,13 @@ function App() {
     socket.on("update_game", (data) => {
       setGame(data);
 
-      // Wenn eine neue Runde beginnt, Input leeren
       if (data.state === 'PLAYING') {
-        // Kleiner Hack: Wir resetten nur, wenn wir noch nicht submitted haben für die *neue* Runde
-        // Aber hier einfachheitshalber:
         if (data.inputsReceived === 0) {
           setHasSubmitted(false);
           setInput("");
         }
       }
 
-      // Falls das Spiel resetet wurde (Lobby), auch lokal resetten
       if (data.state === 'LOBBY') {
         setHasSubmitted(false);
         setInput("");
@@ -71,7 +67,7 @@ function App() {
   if (!isJoined) {
     return (
       <div className="container center">
-        <h1> Дайте мне бумажку, вытереть какашку </h1>
+        <h1> Дайте мне бумажку <br />- вытереть какашку </h1>
         <h1>💩</h1>
         <div className="card">
           <p>Введи своё имя!</p>
@@ -82,7 +78,11 @@ function App() {
           />
           <button onClick={joinGame}>Врывайся в игру! ✅</button>
         </div>
-      </div>
+
+        <div className="qr-box">
+          <QRCode value={window.location.href} size={128} />
+          <p>Донат! 😁</p>
+        </div></div>
     );
   }
 
@@ -92,7 +92,6 @@ function App() {
       <div className="container center">
         <h2>Ждём начала…...</h2>
         <div className="qr-box">
-          {/* QR Code zeigt einfach auf die aktuelle Seite */}
           <QRCode value={window.location.href} size={128} />
           <p>Донат! 😁</p>
         </div>
@@ -149,7 +148,7 @@ function App() {
   if (game && game.state === 'RESULTS') {
     return (
       <div className="container">
-        <h1>🎉 Истории 🎉</h1>
+        <h1>Истории: </h1>
         <div className="stories-grid">
           {game.stories.map((story, i) => (
             <div key={i} className="story-card">
