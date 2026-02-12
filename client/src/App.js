@@ -3,7 +3,7 @@ import io from 'socket.io-client';
 import QRCode from 'react-qr-code';
 import './App.css';
 
-const socket = io.connect("https://knick-spiel.onrender.com"); 
+const socket = io.connect("https://knick-spiel.onrender.com");
 
 const PROMPTS = [
   "Кто? (например: грустный клоун)",
@@ -24,28 +24,28 @@ function App() {
   useEffect(() => {
     socket.on("update_game", (data) => {
       setGame(data);
-      
+
       // Wenn eine neue Runde beginnt, Input leeren
       if (data.state === 'PLAYING') {
         // Kleiner Hack: Wir resetten nur, wenn wir noch nicht submitted haben für die *neue* Runde
         // Aber hier einfachheitshalber:
         if (data.inputsReceived === 0) {
-             setHasSubmitted(false);
-             setInput("");
-        }
-      }
-      
-      // Falls das Spiel resetet wurde (Lobby), auch lokal resetten
-      if (data.state === 'LOBBY') {
           setHasSubmitted(false);
           setInput("");
+        }
+      }
+
+      // Falls das Spiel resetet wurde (Lobby), auch lokal resetten
+      if (data.state === 'LOBBY') {
+        setHasSubmitted(false);
+        setInput("");
       }
     });
   }, []);
 
   const joinGame = () => {
     if (name) {
-      socket.emit("join_game", name); 
+      socket.emit("join_game", name);
       setIsJoined(true);
     }
   };
@@ -56,13 +56,13 @@ function App() {
 
   const submitInput = () => {
     if (input.trim() !== "") {
-      socket.emit("submit_input", { text: input }); 
+      socket.emit("submit_input", { text: input });
       setHasSubmitted(true);
     }
   };
-  
+
   const resetGame = () => {
-      socket.emit("reset_game");
+    socket.emit("reset_game");
   };
 
   // --- RENDERING ---
@@ -75,9 +75,9 @@ function App() {
         <h1>💩</h1>
         <div className="card">
           <p>Введи своё имя!</p>
-          <input 
-            placeholder="Твоё имя" 
-            onChange={(e) => setName(e.target.value)} 
+          <input
+            placeholder="Твоё имя"
+            onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && joinGame()}
           />
           <button onClick={joinGame}>Врывайся в игру! ✅</button>
@@ -96,7 +96,7 @@ function App() {
           <QRCode value={window.location.href} size={128} />
           <p>Донат! 😁</p>
         </div>
-        
+
         <div className="player-list">
           <h3>Игрок ({game.players.length}):</h3>
           {game.players.map((p, i) => <div key={i} className="badge">{p.name}</div>)}
@@ -114,7 +114,7 @@ function App() {
   // 3. GAME PLAYING
   if (game && game.state === 'PLAYING') {
     const currentPrompt = PROMPTS[game.currentRound];
-    
+
     return (
       <div className="container center">
         <div className="progress-bar">
@@ -125,7 +125,7 @@ function App() {
           <div className="card">
             <h3>Вопрос:</h3>
             <h2 className="highlight">{currentPrompt}</h2>
-            
+
             <textarea
               rows="4"
               placeholder="Пиши здесь..."
@@ -156,9 +156,10 @@ function App() {
               <h3>История #{i + 1}</h3>
               <p>
                 {story.parts.map((part, idx) => (
-                  <span key={idx}>
-                    <strong>{part.prompt.split(' ')[0]}</strong> {part.text} 
-                  </span>
+                  <p key={idx}>
+                    <strong>{part.prompt}</strong> <br />
+                    {part.text}
+                  </p>
                 ))}
               </p>
             </div>
