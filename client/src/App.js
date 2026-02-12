@@ -81,7 +81,7 @@ function App() {
         <h2>Raum: {room}</h2>
         <div className="qr-box">
           <QRCode value={window.location.href} size={128} />
-          <p>https://moody-frogs-leave.loca.lt</p>
+          <p>https://knick-spiel.vercel.app/</p>
         </div>
         
         <div className="player-list">
