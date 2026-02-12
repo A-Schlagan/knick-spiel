@@ -71,7 +71,8 @@ function App() {
   if (!isJoined) {
     return (
       <div className="container center">
-        <h1> Дайте мне бумажку, вытереть какашку 💩 </h1>
+        <h1> Дайте мне бумажку, вытереть какашку </h1>
+        <h1>💩</h1>
         <div className="card">
           <p>Введи своё имя!</p>
           <input 
