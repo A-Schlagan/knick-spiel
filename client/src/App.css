@@ -1,4 +1,4 @@
-/* App.css - Bereinigte Version */
+/* App.css  */
 
 .App {
   display: flex;
@@ -8,7 +8,6 @@
   width: 100%;
   padding: 20px;
   padding-top: 40px;
-  /* Wichtig: box-sizing sorgt dafür, dass Padding nicht die Breite sprengt */
   box-sizing: border-box; 
 }
 
@@ -20,7 +19,6 @@
   align-items: center; 
   text-align: center;  
   gap: 24px;
-  /* Damit der Container wachsen kann, aber der Footer unten bleibt */
   flex: 1; 
 }
 
@@ -32,8 +30,8 @@
   flex-direction: column;
   align-items: center; 
   justify-content: center;
-  box-shadow: 0 10px 30px rgba(223, 12, 111, 0.471);
-  margin-top: 50px; /* Etwas weniger Abstand, damit es auf kleinen Screens passt */
+  box-shadow: 1px 10px 20px rgba(223, 12, 111, 0.274);
+  margin-top: 50px; 
   margin-bottom: 20px;
   max-width: 200px; 
 }
@@ -197,34 +195,27 @@ button:active {
 }
 
 /* --- KONTAKT BEREICH (FOOTER) --- */
-/* Hier ist der korrigierte Code */
 
 .contact-link {
-  /* margin-top: auto drückt dieses Element ganz nach unten im Flex-Container */
   margin-top: auto;
-  
-  /* Wir nutzen relative Positionierung im Fluss, NICHT fixed */
   position: relative; 
-  
   width: 100%;
-  padding: 20px 10px; /* Oben/Unten 20px, Seite 10px */
-  
+  padding: 20px 10px; 
   display: flex;
-  justify-content: flex-end; /* Rechtsbündig */
+  justify-content: flex-end; 
   align-items: center;
   z-index: 100;
 }
 
-/* Der Button-Style (Standard = Pink) */
 .contact-link button {
-  width: auto; /* Wichtig: Überschreibt das globale width:100% */
+  width: auto; 
   min-width: 140px;
-  padding: 12px 24px;
+  padding: 8px 20px;
   font-size: 0.95rem;
   font-weight: 600;
   border-radius: 50px;
   
-  background: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
+  background: linear-gradient(135deg, #f472b541 0%, #db27789d 100%);
   color: white;
   border: none;
   box-shadow: 0 4px 15px rgba(219, 39, 119, 0.3);
@@ -233,17 +224,16 @@ button:active {
   transition: all 0.2s ease;
 }
 
-/* Hover & Active (Mobil) = Grau/Dezent */
 .contact-link button:hover,
 .contact-link button:active {
-  background: rgba(255, 255, 255, 0.1); /* Dunkles Grau/Transparent */
+  background: rgba(255, 255, 255, 0.1); 
   color: rgba(255, 255, 255, 0.7);
   box-shadow: none;
   border: 1px solid rgba(255, 255, 255, 0.2);
   transform: translateY(2px);
 }
 
-/* Container für die Auswahl (Telegram/Email) */
+/* Telegram/Email */
 .contact-options-row {
   display: flex;
   gap: 10px;
@@ -251,7 +241,7 @@ button:active {
   justify-content: flex-end;
 }
 
-/* Der kleine Schließen-Button (X) */
+/* Schließen-Button (X) */
 .contact-close {
   min-width: 40px !important; 
   width: 40px !important;
