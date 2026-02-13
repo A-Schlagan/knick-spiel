@@ -16,14 +16,39 @@ const PROMPTS = [
   "Чем всё закончилось? (например: они поженились)"
 ];
 
+// HILFSFUNKTION: User ID generieren oder aus dem Speicher holen
+const getUserId = () => {
+  let id = localStorage.getItem("knick_userid");
+  if (!id) {
+    id = "user_" + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem("knick_userid", id);
+  }
+  return id;
+};
+
 function App() {
   const [name, setName] = useState("");
+  const [userId, setUserId] = useState("");
   const [game, setGame] = useState(null);
   const [input, setInput] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
 
   useEffect(() => {
+    // 1. User ID initialisieren
+    const storedId = getUserId();
+    setUserId(storedId);
+
+    // 2. Prüfen, ob wir schon einen Namen gespeichert haben (Auto-Reconnect)
+    const storedName = localStorage.getItem("knick_username");
+    if (storedName) {
+      setName(storedName);
+
+      socket.emit("join_game", { playerName: storedName, userId: storedId });
+      setIsJoined(true);
+    }
+
+    // 3. Socket Listener
     socket.on("update_game", (data) => {
       setGame(data);
 
@@ -39,11 +64,21 @@ function App() {
         setInput("");
       }
     });
+
+    socket.on("game_error", (msg) => {
+      alert(msg);
+    });
+
+    return () => {
+      socket.off("update_game");
+      socket.off("game_error");
+    };
   }, []);
 
   const joinGame = () => {
     if (name) {
-      socket.emit("join_game", name);
+      localStorage.setItem("knick_username", name); // Name merken
+      socket.emit("join_game", { playerName: name, userId: userId });
       setIsJoined(true);
     }
   };
@@ -76,6 +111,7 @@ function App() {
             <p>Введи своё имя:</p>
             <input
               placeholder=". . . "
+              value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && joinGame()}
             />
@@ -99,12 +135,15 @@ function App() {
     return (
       <div className="App">
         <div className="container center">
-          <h2>Ждём начала…...</h2>
-
+          <h2>Ждём начала...</h2>
 
           <div className="player-list">
-            <h3>Игрок ({game.players.length}):</h3>
-            {game.players.map((p, i) => <div key={i} className="badge">{p.name}</div>)}
+            <h3>Игроки ({game.players.length}):</h3>
+            {game.players.map((p, i) => (
+               <div key={i} className={`badge ${p.connected ? '' : 'disconnected'}`}>
+                 {p.name} {p.connected ? '' : '(offline)'}
+               </div>
+            ))}
           </div>
 
           {game.players.length >= 2 ? (
@@ -112,11 +151,9 @@ function App() {
           ) : (
             <p>Ожидаем минимум 2 игроков…</p>
           )}
+          
           <div className="qr-box">
-            <QRCode value={window.location.href} size={90} bgColor="transparent"
-              fgColor="#d8b4fe" />
-            <p style={{ color: '#fff', margin: '5px 0 0 0' }}>Донат! 😁</p>
-            <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
+             <QRCode value={window.location.href} size={90} bgColor="transparent" fgColor="#d8b4fe" />
           </div>
         </div>
       </div>
@@ -131,12 +168,12 @@ function App() {
       <div className="App">
         <div className="container center">
           <div className="progress-bar">
-            Раунд {game.currentRound + 1} von {PROMPTS.length}
+            Раунд {game.currentRound + 1} из {PROMPTS.length}
           </div>
 
           {!hasSubmitted ? (
             <div className="card">
-              <h3>Вопрос :</h3>
+              <h3>Вопрос:</h3>
               <h2 className="highlight">{currentPrompt}</h2>
 
               <textarea
@@ -145,7 +182,7 @@ function App() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
               />
-              <button onClick={submitInput}>Absenden</button>
+              <button onClick={submitInput}>Отправить</button>
             </div>
           ) : (
             <div className="waiting-screen">
@@ -164,7 +201,7 @@ function App() {
     return (
       <div className="App">
         <div className="container">
-          <h1>Истории: </h1>
+          <h1>Истории:</h1>
           <div className="stories-grid">
             {game.stories.map((story, i) => (
               <div key={i} className="story-card">
@@ -172,8 +209,10 @@ function App() {
                 <div style={{ textAlign: 'left' }}>
                   {story.parts.map((part, idx) => (
                     <div key={idx} style={{ marginBottom: '10px' }}>
-                      <span>{part.prompt}</span>
-                      <p style={{ margin: '0', color: '#fff' }}>{part.text}</p>
+                      <span className="story-prompt">{part.prompt}</span>
+                      <p style={{ margin: '0', color: '#fff', fontWeight: 'bold' }}>
+                        {part.text} <span style={{fontSize: '0.8em', opacity: 0.7}}>({part.author})</span>
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -186,7 +225,7 @@ function App() {
     );
   }
 
-  return <div className="App">Loading...</div>;
+  return <div className="App"><div className="spinner"></div></div>;
 }
 
 export default App;

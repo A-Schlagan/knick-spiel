@@ -1,4 +1,4 @@
-//index.js
+// index.js
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -11,40 +11,60 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: "*", 
     methods: ["GET", "POST"]
   }
 });
 
+// Die Fragen für das Knick-Spiel
 const PROMPTS = [
-  "Кто?",
-  "С кем?",
-  "Где?",
-  "Что делали?",
-  "Что сказали?",
-  "Чем всё закончилось?"
+  "Wer?",
+  "Mit wem?",
+  "Wo?",
+  "Was haben sie gemacht?",
+  "Was haben sie gesagt?",
+  "Wie ging es aus?"
 ];
 
+// Der zentrale Spielzustand
 let gameState = {
-  players: [],
-  state: 'LOBBY', 
-  stories: [], 
-  currentRound: 0,
-  inputsReceived: 0
+  players: [],      //  { userId, socketId, name, connected }
+  state: 'LOBBY',   // 'LOBBY', 'PLAYING', 'RESULTS'
+  stories: [],      
+  currentRound: 0,  
+  inputsReceived: 0 
 };
 
 io.on('connection', (socket) => {
-  console.log('User connected:', socket.id);
+  console.log('Verbindung aufgebaut:', socket.id);
 
   socket.emit('update_game', gameState);
 
-  socket.on('join_game', (playerName) => {
-    const existingPlayer = gameState.players.find(p => p.id === socket.id);
+  socket.on('join_game', (data) => {
     
-    if (!existingPlayer) {
-      gameState.players.push({ id: socket.id, name: playerName });
+    let playerName = typeof data === 'string' ? data : data.playerName;
+    let userId = (typeof data === 'object' && data.userId) ? data.userId : socket.id;
+    let existingPlayerIndex = gameState.players.findIndex(p => p.userId === userId);
+
+    if (existingPlayerIndex !== -1) {
+      // SPIELER KOMMT ZURÜCK (Reconnect)
+      console.log(`Spieler ${playerName} (ID: ${userId}) ist zurückgekehrt.`);
+      gameState.players[existingPlayerIndex].socketId = socket.id;
+      gameState.players[existingPlayerIndex].connected = true;
+      gameState.players[existingPlayerIndex].name = playerName; // Name aktualisieren
     } else {
-      existingPlayer.name = playerName;
+      // NEUER SPIELER
+      if (gameState.state === 'LOBBY') {
+        gameState.players.push({
+          userId: userId,
+          socketId: socket.id,
+          name: playerName,
+          connected: true
+        });
+      } else {
+        socket.emit('game_error', 'Das Spiel läuft bereits. Bitte warten bis zur nächsten Runde.');
+        return;
+      }
     }
     
     io.emit('update_game', gameState);
@@ -52,12 +72,11 @@ io.on('connection', (socket) => {
 
   // 2. Spiel starten
   socket.on('start_game', () => {
-    if (gameState.players.length >= 2) { 
+    if (gameState.players.length >= 2 && gameState.state === 'LOBBY') { 
       gameState.state = 'PLAYING';
       gameState.currentRound = 0;
       gameState.inputsReceived = 0;
       
-      // Geschichten initialisieren (so viele wie Spieler)
       gameState.stories = gameState.players.map((_, index) => ({
         id: index,
         parts: []
@@ -69,58 +88,83 @@ io.on('connection', (socket) => {
 
   // 3. Antwort empfangen
   socket.on('submit_input', ({ text }) => {
-    const playerIndex = gameState.players.findIndex(p => p.id === socket.id);
-    if (playerIndex === -1) return;
-
+    const playerIndex = gameState.players.findIndex(p => p.socketId === socket.id);
+    
+    if (playerIndex === -1) {
+      console.log('Input von unbekanntem Socket ignoriert:', socket.id);
+      return;
+    }
+    // Berechnung, zu welcher Story der Beitrag gehört (Rotation)
     const storyIndex = (playerIndex + gameState.currentRound) % gameState.players.length;
 
+    // Verhindert den Absturz 
+    if (!gameState.stories || !gameState.stories[storyIndex]) {
+      console.error(`FEHLER: Story Index ${storyIndex} nicht gefunden! Wahrscheinlich Server-Neustart.`);
+      socket.emit('game_error', 'Server-Status verloren. Bitte Seite neu laden oder Spiel neu starten.');
+      return;
+    }
+
+    if (gameState.stories[storyIndex].parts.length > gameState.currentRound) {
+        return; 
+    }
+
+    // Text speichern
     gameState.stories[storyIndex].parts.push({
-      prompt: PROMPTS[gameState.currentRound],
+      prompt: PROMPTS[gameState.currentRound] || "Unbekannt",
       text: text,
       author: gameState.players[playerIndex].name
     });
 
     gameState.inputsReceived++;
 
-    // Haben alle geantwortet?
     if (gameState.inputsReceived >= gameState.players.length) {
+      
       gameState.inputsReceived = 0;
       gameState.currentRound++;
 
-      // Spiel vorbei?
       if (gameState.currentRound >= PROMPTS.length) {
         gameState.state = 'RESULTS';
       }
 
       setTimeout(() => {
         io.emit('update_game', gameState);
-      }, 1000);
+      }, 300);
     } else {
       io.emit('update_game', gameState);
     }
   });
 
-  // 4. Reset (Neues Spiel)
+  // 4. Spiel zurücksetzen 
   socket.on('reset_game', () => {
     gameState.state = 'LOBBY';
     gameState.currentRound = 0;
     gameState.inputsReceived = 0;
     gameState.stories = [];
+    
+    gameState.players = gameState.players.filter(p => p.connected);
 
     io.emit('update_game', gameState);
   });
 
+  // 5. Verbindungsabbruch
   socket.on('disconnect', () => {
+    console.log('Verbindung getrennt:', socket.id);
 
-    if (gameState.state === 'LOBBY') {
-      gameState.players = gameState.players.filter(p => p.id !== socket.id);
+    const player = gameState.players.find(p => p.socketId === socket.id);
+
+    if (player) {
+      player.connected = false; 
+      
+      if (gameState.state === 'LOBBY') {
+        gameState.players = gameState.players.filter(p => p.socketId !== socket.id);
+      }
+
       io.emit('update_game', gameState);
     }
-    console.log('User disconnected', socket.id);
   });
 });
 
-const PORT = process.env.PORT || 3001; 
+const PORT = process.env.PORT || 3001;
 server.listen(PORT, () => {
-  console.log(`SERVER RUNNING ON PORT ${PORT}`);
+  console.log(`SERVER LÄUFT AUF PORT ${PORT}`);
 });
