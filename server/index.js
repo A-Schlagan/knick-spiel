@@ -11,7 +11,7 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "https://knick-spiel.vercel.app/",
+    origin: "*",
     methods: ["GET", "POST"]
   }
 });
