@@ -206,13 +206,11 @@ function App() {
             {game.stories.map((story, i) => (
               <div key={i} className="story-card">
                 <h3>История #{i + 1}</h3>
-                <div style={{ textAlign: 'left' }}>
+                <div className="story-content">
                   {story.parts.map((part, idx) => (
-                    <div key={idx} style={{ marginBottom: '10px' }}>
-                      <span className="story-prompt">{part.prompt}</span>
-                      <p style={{ margin: '0', color: '#fff', fontWeight: 'bold' }}>
-                        {part.text} <span style={{fontSize: '0.8em', opacity: 0.7}}>({part.author})</span>
-                      </p>
+                    <div key={idx} className="story-line">
+                      <span className="story-label">{part.prompt}: </span>
+                      <span className="story-text">{part.text}</span>
                     </div>
                   ))}
                 </div>
