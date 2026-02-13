@@ -11,7 +11,7 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: "https://knick-spiel.vercel.app/",
     methods: ["GET", "POST"]
   }
 });
@@ -120,6 +120,7 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(3001, () => {
-  console.log('GLOBAL SERVER RUNNING ON PORT 3001');
+const PORT = process.env.PORT || 3001; 
+server.listen(PORT, () => {
+  console.log(`SERVER RUNNING ON PORT ${PORT}`);
 });
