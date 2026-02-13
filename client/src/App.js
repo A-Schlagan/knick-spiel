@@ -70,12 +70,12 @@ function App() {
     return (
       <div className="App">
         <div className="container center">
-          <h1>Дайте мне бумажку,<br />вытереть какашку</h1>
-          <h1>💩</h1>
+          <h2>Дайте мне бумажку,<br />вытереть какашку<br />💩</h2>
+
           <div className="card">
-            <p>Введи своё имя!</p>
+            <p>Введи своё имя:</p>
             <input
-              placeholder="Твоё имя"
+              placeholder=". . . "
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && joinGame()}
             />

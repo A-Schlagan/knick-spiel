@@ -79,7 +79,7 @@ textarea {
   transition: all 0.3s ease;
   margin-top: 8px;
   margin-bottom: 16px;
-  box-sizing: border-box; /* Wichtig für Breitenberechnung */
+  box-sizing: border-box; 
 }
 
 input::placeholder,

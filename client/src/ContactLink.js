@@ -19,15 +19,15 @@ export default function ContactLink() {
           className="contact-btn-main" 
           onClick={() => setShowOptions(true)}
         >
-          Вопросы, фидбеки и дикпики — всё сюда!
+          фидбеки, дикпики — всё сюда!
         </button>
       ) : (
         <div className="contact-options-row">
           <button onClick={handleTelegram} className="contact-opt">
-            ✈️ Telegram
+            Telegram
           </button>
           <button onClick={handleEmail} className="contact-opt">
-            ✉️ Email
+            Email
           </button>
           <button 
             onClick={() => setShowOptions(false)} 
