@@ -15,25 +15,27 @@ export default function ContactLink() {
   return (
     <div className="contact-link">
       {!showOptions ? (
-        <button
-          type="button"
+        <button 
+          className="contact-btn-main" 
           onClick={() => setShowOptions(true)}
-          style={{
-            background: "none",
-            border: "none",
-            padding: 0,
-            font: "inherit",
-            cursor: "pointer",
-            textDecoration: "underline",
-            color: "inherit" // Oder deine Link-Farbe, z.B. 'blue'
-          }}
         >
           Вопросы, фидбеки и дикпики — всё сюда!
         </button>
       ) : (
-        <div style={{ display: "flex", gap: "10px" }}>
-          <button onClick={handleTelegram}>Telegram</button>
-          <button onClick={handleEmail}>Email</button>
+        <div className="contact-options-row">
+          <button onClick={handleTelegram} className="contact-opt">
+            ✈️ Telegram
+          </button>
+          <button onClick={handleEmail} className="contact-opt">
+            ✉️ Email
+          </button>
+          <button 
+            onClick={() => setShowOptions(false)} 
+            className="contact-close"
+            title="Schließen"
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>
