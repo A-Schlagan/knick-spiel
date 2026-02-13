@@ -259,3 +259,59 @@ button:active {
   border-color: transparent !important;
   color: white !important;
 }
+
+/* App.css */
+
+.stories-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.story-card {
+  background: rgba(255, 255, 255, 0.1); /* Leicht transparent */
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  text-align: left;
+}
+
+.story-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Abstand zwischen den Sätzen */
+}
+
+.story-line {
+  line-height: 1.5;
+  border-bottom: 1px solid rgba(255,255,255,0.1); /* Dünne Trennlinie */
+  padding-bottom: 4px;
+}
+
+/* Die Frage: Klein, grau, unauffällig */
+.story-label {
+  font-size: 0.75rem;
+  color: #a0a0a0; /* Grau */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-right: 8px;
+  display: inline-block;
+  font-weight: normal;
+}
+
+/* Der Text: Größer, weiß, gut lesbar */
+.story-text {
+  font-size: 1.1rem;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Der Autor: Ganz dezent am Ende */
+.story-author {
+  font-size: 0.7rem;
+  color: #ffffff;
+  opacity: 0.5;
+  font-style: italic;
+  margin-left: 5px;
+}
