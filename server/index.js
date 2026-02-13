@@ -38,7 +38,21 @@ let gameState = {
 io.on('connection', (socket) => {
   console.log('Verbindung aufgebaut:', socket.id);
 
-  socket.emit('update_game', gameState);
+  socket.on('kick_player', (targetSocketId) => {
+    console.log('Kick player:', targetSocketId);
+    gameState.players = gameState.players.filter(p => p.socketId !== targetSocketId);
+    
+    io.emit('update_game', gameState);
+  });
+
+  socket.on('reset_game', () => {
+    gameState.state = 'LOBBY';
+    gameState.currentRound = 0;
+    gameState.inputsReceived = 0;
+    gameState.stories = [];
+    gameState.players = gameState.players.filter(p => p.connected);
+    io.emit('update_game', gameState);
+  });
 
   socket.on('join_game', (data) => {
     
@@ -132,18 +146,6 @@ io.on('connection', (socket) => {
     } else {
       io.emit('update_game', gameState);
     }
-  });
-
-  // 4. Spiel zurücksetzen 
-  socket.on('reset_game', () => {
-    gameState.state = 'LOBBY';
-    gameState.currentRound = 0;
-    gameState.inputsReceived = 0;
-    gameState.stories = [];
-    
-    gameState.players = gameState.players.filter(p => p.connected);
-
-    io.emit('update_game', gameState);
   });
 
   // 5. Verbindungsabbruch

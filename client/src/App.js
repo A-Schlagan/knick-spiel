@@ -94,6 +94,20 @@ function App() {
     }
   };
 
+  // --- Notbremse ---
+  const emergencyReset = () => {
+    if(window.confirm("Обнулить? Серьёзно? Всё сотрётся. Вообще всё. Даже то, что “жалко”.!")) {
+      socket.emit("reset_game");
+    }
+  };
+
+  // --- Spieler kicken ---
+  const kickPlayer = (socketId) => {
+    if(window.confirm("Удалить этого игрока? Никаких драм. Просто кнопка - и нет человека. ")) {
+      socket.emit("kick_player", socketId);
+    }
+  };
+
   const resetGame = () => {
     socket.emit("reset_game");
   };
@@ -129,6 +143,17 @@ function App() {
       </div>
     );
   }
+
+  const EmergencyButton = () => (
+    <div style={{position: 'absolute', top: '10px', right: '10px', zIndex: 999}}>
+        <button 
+            onClick={emergencyReset} 
+            style={{padding: '5px 10px', fontSize: '0.7rem', background: '#ef4444', minWidth: 'auto'}}
+        >
+            ⚠️ Reset
+        </button>
+    </div>
+  );
 
   // 2. LOBBY
   if (game && game.state === 'LOBBY') {
