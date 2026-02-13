@@ -12,7 +12,6 @@
   --text: #f3f4f6;
   --text-muted: #a78bfa;
 
-  /* Akzente */
   --success: #34d399;
   --shadow-color: rgba(217, 70, 239, 0.25);
 }
@@ -33,7 +32,8 @@ body {
   background-color: var(--bg-body);
   color: var(--text);
 
-  background-image: radial-gradient(circle at top right, #2e1065 0%, transparent 40%);
+  background-image: radial-gradient(circle at top right, #2e1065 0%, transparent 60%),
+  radial-gradient(circle at bottom left, #6510518c 0%, transparent 40%);
   background-attachment: fixed;
 
   -webkit-font-smoothing: antialiased;

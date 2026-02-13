@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import io from 'socket.io-client';
 import QRCode from 'react-qr-code';
 import './App.css';
+import ContactLink from './ContactLink';
 
 const socket = io.connect("https://knick-spiel.onrender.com");
 
@@ -82,10 +83,11 @@ function App() {
           </div>
 
           <div className="qr-box">
-            <QRCode value={window.location.href} size={128} />
-            <p>Донат! 😁</p>
+            <QRCode value={window.location.href} size={90} />
+            <p>Донат! 😁<p> Шучу… ссылка на игру.</p></p>
           </div>
         </div>
+        <ContactLink />
       </div>
     );
   }
@@ -96,10 +98,7 @@ function App() {
       <div className="App">
         <div className="container center">
           <h2>Ждём начала…...</h2>
-          <div className="qr-box">
-            <QRCode value={window.location.href} size={128} />
-            <p>Донат! 😁</p>
-          </div>
+          
 
           <div className="player-list">
             <h3>Игрок ({game.players.length}):</h3>
@@ -111,6 +110,10 @@ function App() {
           ) : (
             <p>Ожидаем минимум 2 игроков…</p>
           )}
+          <div className="qr-box">
+            <QRCode value={window.location.href} size={90} />
+            <p>Донат! 😁<p> Шучу… ссылка на игру.</p></p>
+          </div>
         </div>
       </div>
     );
