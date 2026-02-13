@@ -83,8 +83,10 @@ function App() {
           </div>
 
           <div className="qr-box">
-            <QRCode value={window.location.href} size={90} />
-            <p>Донат! 😁<p> Шучу… ссылка на игру.</p></p>
+            <QRCode value={window.location.href} size={90} bgColor="transparent"
+              fgColor="#d8b4fe" />
+            <p style={{ color: '#fff', margin: '5px 0 0 0' }}>Донат! 😁</p>
+            <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
           </div>
         </div>
         <ContactLink />
@@ -98,7 +100,7 @@ function App() {
       <div className="App">
         <div className="container center">
           <h2>Ждём начала…...</h2>
-          
+
 
           <div className="player-list">
             <h3>Игрок ({game.players.length}):</h3>
@@ -111,8 +113,10 @@ function App() {
             <p>Ожидаем минимум 2 игроков…</p>
           )}
           <div className="qr-box">
-            <QRCode value={window.location.href} size={90} />
-            <p>Донат! 😁<p> Шучу… ссылка на игру.</p></p>
+            <QRCode value={window.location.href} size={90} bgColor="transparent"
+              fgColor="#d8b4fe" />
+            <p style={{ color: '#fff', margin: '5px 0 0 0' }}>Донат! 😁</p>
+            <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
           </div>
         </div>
       </div>
@@ -145,7 +149,7 @@ function App() {
             </div>
           ) : (
             <div className="waiting-screen">
-              <div className="spinner"></div> 
+              <div className="spinner"></div>
               <h2>Ждём остальных...</h2>
               <p>{game.inputsReceived} / {game.players.length} отмучились</p>
             </div>
@@ -165,11 +169,11 @@ function App() {
             {game.stories.map((story, i) => (
               <div key={i} className="story-card">
                 <h3>История #{i + 1}</h3>
-                <div style={{textAlign: 'left'}}> 
+                <div style={{ textAlign: 'left' }}>
                   {story.parts.map((part, idx) => (
-                    <div key={idx} style={{marginBottom: '10px'}}>
+                    <div key={idx} style={{ marginBottom: '10px' }}>
                       <span>{part.prompt}</span>
-                      <p style={{margin: '0', color: '#fff'}}>{part.text}</p>
+                      <p style={{ margin: '0', color: '#fff' }}>{part.text}</p>
                     </div>
                   ))}
                 </div>

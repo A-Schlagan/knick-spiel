@@ -20,9 +20,8 @@
   gap: 24px;
 }
 
-/* Spezielles Styling für den QR Code, damit er schön aussieht */
 .qr-box {
-  background: rgb(255, 255, 255); 
+  background: #1f1128; 
   padding: 20px;
   border-radius: 20px;
   display: flex;  
@@ -30,7 +29,7 @@
   align-items: center; 
   justify-content: center;
   box-shadow: 0 10px 30px rgba(223, 12, 111, 0.471);
-  margin-top: 10px;
+  margin-top: 100px;
   max-width: 200px; 
 }
 
