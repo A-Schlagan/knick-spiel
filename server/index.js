@@ -1,3 +1,4 @@
+//index.js
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -35,22 +36,17 @@ let gameState = {
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
 
-  // Wenn sich jemand verbindet, schicken wir ihm direkt den aktuellen Stand
   socket.emit('update_game', gameState);
 
-  // 1. Spieler tritt bei
   socket.on('join_game', (playerName) => {
-    // Prüfen, ob Spieler schon drin ist (um Doppelungen zu vermeiden)
     const existingPlayer = gameState.players.find(p => p.id === socket.id);
     
     if (!existingPlayer) {
       gameState.players.push({ id: socket.id, name: playerName });
     } else {
-      // Name aktualisieren falls geändert
       existingPlayer.name = playerName;
     }
     
-    // Update an ALLE senden
     io.emit('update_game', gameState);
   });
 
@@ -73,14 +69,11 @@ io.on('connection', (socket) => {
 
   // 3. Antwort empfangen
   socket.on('submit_input', ({ text }) => {
-    // Finde heraus, wer gesendet hat
     const playerIndex = gameState.players.findIndex(p => p.id === socket.id);
     if (playerIndex === -1) return;
 
-    // Logik: Wer schreibt an welcher Geschichte?
     const storyIndex = (playerIndex + gameState.currentRound) % gameState.players.length;
 
-    // Antwort speichern
     gameState.stories[storyIndex].parts.push({
       prompt: PROMPTS[gameState.currentRound],
       text: text,
@@ -99,12 +92,10 @@ io.on('connection', (socket) => {
         gameState.state = 'RESULTS';
       }
 
-      // Kurze Pause, dann nächste Runde
       setTimeout(() => {
         io.emit('update_game', gameState);
       }, 1000);
     } else {
-      // Nur Status-Update
       io.emit('update_game', gameState);
     }
   });
@@ -115,12 +106,12 @@ io.on('connection', (socket) => {
     gameState.currentRound = 0;
     gameState.inputsReceived = 0;
     gameState.stories = [];
-    // Spieler bleiben drin!
+
     io.emit('update_game', gameState);
   });
 
   socket.on('disconnect', () => {
-    // Optional: Spieler entfernen, wenn er geht (nur in der Lobby)
+
     if (gameState.state === 'LOBBY') {
       gameState.players = gameState.players.filter(p => p.id !== socket.id);
       io.emit('update_game', gameState);

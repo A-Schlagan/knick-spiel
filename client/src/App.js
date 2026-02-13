@@ -1,3 +1,4 @@
+// App.js
 import React, { useState, useEffect } from 'react';
 import io from 'socket.io-client';
 import QRCode from 'react-qr-code';
@@ -66,46 +67,51 @@ function App() {
   // 1. LOGIN SCREEN
   if (!isJoined) {
     return (
-      <div className="container center">
-        <h1> Дайте мне бумажку <br />- вытереть какашку </h1>
-        <h1>💩</h1>
-        <div className="card">
-          <p>Введи своё имя!</p>
-          <input
-            placeholder="Твоё имя"
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && joinGame()}
-          />
-          <button onClick={joinGame}>Врывайся в игру! ✅</button>
-        </div>
+      <div className="App">
+        <div className="container center">
+          <h1>Дайте мне бумажку,<br />вытереть какашку</h1>
+          <h1>💩</h1>
+          <div className="card">
+            <p>Введи своё имя!</p>
+            <input
+              placeholder="Твоё имя"
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && joinGame()}
+            />
+            <button onClick={joinGame}>Врывайся в игру! ✅</button>
+          </div>
 
-        <div className="qr-box">
-          <QRCode value={window.location.href} size={128} />
-          <p>Донат! 😁</p>
-        </div></div>
+          <div className="qr-box">
+            <QRCode value={window.location.href} size={128} />
+            <p>Донат! 😁</p>
+          </div>
+        </div>
+      </div>
     );
   }
 
   // 2. LOBBY
   if (game && game.state === 'LOBBY') {
     return (
-      <div className="container center">
-        <h2>Ждём начала…...</h2>
-        <div className="qr-box">
-          <QRCode value={window.location.href} size={128} />
-          <p>Донат! 😁</p>
-        </div>
+      <div className="App">
+        <div className="container center">
+          <h2>Ждём начала…...</h2>
+          <div className="qr-box">
+            <QRCode value={window.location.href} size={128} />
+            <p>Донат! 😁</p>
+          </div>
 
-        <div className="player-list">
-          <h3>Игрок ({game.players.length}):</h3>
-          {game.players.map((p, i) => <div key={i} className="badge">{p.name}</div>)}
-        </div>
+          <div className="player-list">
+            <h3>Игрок ({game.players.length}):</h3>
+            {game.players.map((p, i) => <div key={i} className="badge">{p.name}</div>)}
+          </div>
 
-        {game.players.length >= 2 ? (
-          <button className="btn-start" onClick={startGame}>Поехали!</button>
-        ) : (
-          <p>Ожидаем минимум 2 игроков…</p>
-        )}
+          {game.players.length >= 2 ? (
+            <button className="btn-start" onClick={startGame}>Поехали!</button>
+          ) : (
+            <p>Ожидаем минимум 2 игроков…</p>
+          )}
+        </div>
       </div>
     );
   }
@@ -115,31 +121,33 @@ function App() {
     const currentPrompt = PROMPTS[game.currentRound];
 
     return (
-      <div className="container center">
-        <div className="progress-bar">
-          Раунд {game.currentRound + 1} von {PROMPTS.length}
+      <div className="App">
+        <div className="container center">
+          <div className="progress-bar">
+            Раунд {game.currentRound + 1} von {PROMPTS.length}
+          </div>
+
+          {!hasSubmitted ? (
+            <div className="card">
+              <h3>Вопрос :</h3>
+              <h2 className="highlight">{currentPrompt}</h2>
+
+              <textarea
+                rows="4"
+                placeholder="Пиши здесь..."
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+              />
+              <button onClick={submitInput}>Absenden</button>
+            </div>
+          ) : (
+            <div className="waiting-screen">
+              <div className="spinner"></div> 
+              <h2>Ждём остальных...</h2>
+              <p>{game.inputsReceived} / {game.players.length} отмучились</p>
+            </div>
+          )}
         </div>
-
-        {!hasSubmitted ? (
-          <div className="card">
-            <h3>Вопрос:</h3>
-            <h2 className="highlight">{currentPrompt}</h2>
-
-            <textarea
-              rows="4"
-              placeholder="Пиши здесь..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-            />
-            <button onClick={submitInput}>Absenden</button>
-          </div>
-        ) : (
-          <div className="waiting-screen">
-            <div className="spinner">⏳</div>
-            <h2>Ждём остальных...</h2>
-            <p>{game.inputsReceived} / {game.players.length} fertig</p>
-          </div>
-        )}
       </div>
     );
   }
@@ -147,29 +155,31 @@ function App() {
   // 4. RESULTS
   if (game && game.state === 'RESULTS') {
     return (
-      <div className="container">
-        <h1>Истории: </h1>
-        <div className="stories-grid">
-          {game.stories.map((story, i) => (
-            <div key={i} className="story-card">
-              <h3>История #{i + 1}</h3>
-              <p>
-                {story.parts.map((part, idx) => (
-                  <p key={idx}>
-                    <strong>{part.prompt}</strong> <br />
-                    {part.text}
-                  </p>
-                ))}
-              </p>
-            </div>
-          ))}
+      <div className="App">
+        <div className="container">
+          <h1>Истории: </h1>
+          <div className="stories-grid">
+            {game.stories.map((story, i) => (
+              <div key={i} className="story-card">
+                <h3>История #{i + 1}</h3>
+                <div style={{textAlign: 'left'}}> 
+                  {story.parts.map((part, idx) => (
+                    <div key={idx} style={{marginBottom: '10px'}}>
+                      <span>{part.prompt}</span>
+                      <p style={{margin: '0', color: '#fff'}}>{part.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <button className="btn-start" onClick={resetGame}>Начать новый раунд</button>
         </div>
-        <button onClick={resetGame}>Начать новый раунд</button>
       </div>
     );
   }
 
-  return <div>Соединение с сервером…...</div>;
+  return <div className="App">Loading...</div>;
 }
 
 export default App;
