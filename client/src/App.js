@@ -5,6 +5,7 @@ import QRCode from 'react-qr-code';
 import './App.css';
 import ContactLink from './ContactLink';
 
+// URL anpassen, falls nötig
 const socket = io.connect("https://knick-spiel.onrender.com");
 
 const PROMPTS = [
@@ -43,7 +44,6 @@ function App() {
     const storedName = localStorage.getItem("knick_username");
     if (storedName) {
       setName(storedName);
-
       socket.emit("join_game", { playerName: storedName, userId: storedId });
       setIsJoined(true);
     }
@@ -94,23 +94,33 @@ function App() {
     }
   };
 
-  // --- Notbremse ---
+  // --- ACTIONS ---
+
   const emergencyReset = () => {
     if(window.confirm("Обнулить? Серьёзно? Всё сотрётся. Вообще всё. Даже то, что “жалко”.!")) {
       socket.emit("reset_game");
     }
   };
 
-  // --- Spieler kicken ---
   const kickPlayer = (socketId) => {
     if(window.confirm("Удалить этого игрока? Никаких драм. Просто кнопка - и нет человека. ")) {
       socket.emit("kick_player", socketId);
     }
   };
 
-  const resetGame = () => {
-    socket.emit("reset_game");
-  };
+  // --- COMPONENTS ---
+  
+  // Dieser Button muss VOR den return-Statements definiert sein
+  const EmergencyButton = () => (
+    <div style={{position: 'absolute', top: '10px', right: '10px', zIndex: 999}}>
+        <button 
+            onClick={emergencyReset} 
+            style={{padding: '5px 10px', fontSize: '0.7rem', background: '#ef4444', minWidth: 'auto'}}
+        >
+            ⚠️ Reset
+        </button>
+    </div>
+  );
 
   // --- RENDERING ---
 
@@ -144,29 +154,27 @@ function App() {
     );
   }
 
-  const EmergencyButton = () => (
-    <div style={{position: 'absolute', top: '10px', right: '10px', zIndex: 999}}>
-        <button 
-            onClick={emergencyReset} 
-            style={{padding: '5px 10px', fontSize: '0.7rem', background: '#ef4444', minWidth: 'auto'}}
-        >
-            ⚠️ Reset
-        </button>
-    </div>
-  );
-
   // 2. LOBBY
   if (game && game.state === 'LOBBY') {
     return (
       <div className="App">
+        <EmergencyButton />
+        
         <div className="container center">
           <h2>Ждём начала...</h2>
 
           <div className="player-list">
             <h3>Игроки ({game.players.length}):</h3>
             {game.players.map((p, i) => (
-               <div key={i} className={`badge ${p.connected ? '' : 'disconnected'}`}>
+               <div key={i} className={`badge ${p.connected ? '' : 'disconnected'}`} style={{display: 'flex', alignItems: 'center', gap: '5px'}}>
                  {p.name} {p.connected ? '' : '(offline)'}
+                 <span 
+                    onClick={() => kickPlayer(p.socketId)}
+                    style={{cursor: 'pointer', color: '#ff4d4d', fontWeight: 'bold', marginLeft: '5px'}}
+                    title="Kicken"
+                 >
+                    ✕
+                 </span>
                </div>
             ))}
           </div>
@@ -191,6 +199,8 @@ function App() {
 
     return (
       <div className="App">
+        <EmergencyButton />
+        
         <div className="container center">
           <div className="progress-bar">
             Раунд {game.currentRound + 1} из {PROMPTS.length}
@@ -225,6 +235,8 @@ function App() {
   if (game && game.state === 'RESULTS') {
     return (
       <div className="App">
+        <EmergencyButton />
+        
         <div className="container">
           <h1>Истории:</h1>
           <div className="stories-grid">
@@ -242,7 +254,7 @@ function App() {
               </div>
             ))}
           </div>
-          <button className="btn-start" onClick={resetGame}>Начать новый раунд</button>
+          <button className="btn-start" onClick={emergencyReset}>Начать новый раунд</button>
         </div>
       </div>
     );
