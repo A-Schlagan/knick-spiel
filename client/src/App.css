@@ -116,7 +116,7 @@ h1, h2, h3 {
   line-height: 1.4;
 }
 
-/* Mobile Optimierung: Auf sehr kleinen Handys Fragen über den Text, aber sehr klein */
+/* Mobile Optimierung */
 @media (max-width: 450px) {
   .story-line {
     grid-template-columns: 1fr; /* Untereinander */
@@ -130,14 +130,6 @@ h1, h2, h3 {
 }
 
 /* --- ENDE STORY RESULTS --- */
-
-/* Hover Effekt für Story */
-.story-card:hover {
-  transform: translateY(-2px);
-  /* Hier greifen wir auf das innere Content-Element zu, falls nötig, 
-     oder lassen es so, aber da story-card transparent ist, sieht man den Schatten kaum.
-     Besser wäre es, .story-content beim Hover zu stylen, aber so stört es nicht. */
-}
 
 input,
 textarea {
