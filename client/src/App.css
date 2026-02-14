@@ -48,22 +48,101 @@ h1, h2, h3 {
   margin: 0 0 16px 0;
 }
 
-.card,
-.story-card {
-  background-color: var(--bg-card);
-  color: var(--text);
-  padding: 30px;
-  border-radius: 24px;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.05);
-  text-align: left;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* --- STORY RESULTS DESIGN (NEU & RICHTIG) --- */
+
+.stories-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 40px; 
+  width: 100%;
 }
 
+.card,
+.story-card {
+  background-color: transparent; 
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.story-card h3 {
+  /* Überschrift der Geschichte */
+  text-align: right;
+  font-size: 0.9rem;
+  color: #d8b4fe;
+  opacity: 0.5;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 5px;
+  width: 100%;
+}
+
+.story-content {
+  /* Der Container für den Inhalt */
+  background: var(--bg-card); /* Dunkler Hintergrund nur für den Textbereich */
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.story-line {
+  display: grid;
+  /* Das Layout: Links 140px Platz für Frage, Rechts der Rest für Text */
+  grid-template-columns: 140px 1fr; 
+  gap: 20px;
+  align-items: baseline; /* Text auf gleicher Linie ausrichten */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05); /* Sehr feine Linie zur Trennung */
+  padding-bottom: 8px;
+}
+
+/* Die letzte Linie braucht keinen Strich mehr */
+.story-line:last-child {
+  border-bottom: none;
+}
+
+.story-label {
+  /* Das Styling für die FRAGEN (Links) */
+  text-align: right; /* Rechtsbündig zum Text hin */
+  font-size: 0.75rem; /* Klein */
+  color: rgba(255, 255, 255, 0.3); /* Stark ausgeblendet (grau/transparent) */
+  font-weight: normal;
+  line-height: 1.6;
+}
+
+.story-text {
+  /* Das Styling für die ANTWORTEN (Rechts) */
+  font-size: 1.15rem;
+  color: #ffffff;
+  font-weight: 500;
+  text-align: left;
+  line-height: 1.4;
+}
+
+/* Mobile Optimierung: Auf sehr kleinen Handys Fragen über den Text, aber sehr klein */
+@media (max-width: 450px) {
+  .story-line {
+    grid-template-columns: 1fr; /* Untereinander */
+    gap: 2px;
+  }
+  
+  .story-label {
+    text-align: left;
+    font-size: 0.7rem;
+  }
+}
+
+/* --- ENDE STORY RESULTS --- */
+
+/* Hover Effekt für Story */
 .story-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7),
-    0 0 15px var(--shadow-color);
+  /* Hier greifen wir auf das innere Content-Element zu, falls nötig, 
+     oder lassen es so, aber da story-card transparent ist, sieht man den Schatten kaum.
+     Besser wäre es, .story-content beim Hover zu stylen, aber so stört es nicht. */
 }
 
 input,
@@ -177,42 +256,6 @@ button:active {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
-/* --- STORY RESULTS DESIGN  --- */
-.stories-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-}
-
-.story-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px; 
-}
-
-.story-line {
-  line-height: 1.5;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  padding-bottom: 4px;
-}
-
-.story-label {
-  font-size: 0.75rem;
-  color: #a0a0a0;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-right: 8px;
-  display: inline-block; 
-}
-
-.story-text {
-  font-size: 1.1rem;
-  color: #ffffff;
-  font-weight: 500;
-}
-
 
 /* --- KONTAKT BEREICH (FOOTER) --- */
 

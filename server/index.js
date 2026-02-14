@@ -18,12 +18,12 @@ const io = new Server(server, {
 
 // Die Fragen für das Knick-Spiel
 const PROMPTS = [
-  "Wer?",
-  "Mit wem?",
-  "Wo?",
-  "Was haben sie gemacht?",
-  "Was haben sie gesagt?",
-  "Wie ging es aus?"
+  "Кто?",
+  "С кем?",
+  "Где?",
+  "Что делали?",
+  "Что сказали?",
+  "Чем закончилось?"
 ];
 
 // Der zentrale Spielzustand
@@ -66,7 +66,7 @@ io.on('connection', (socket) => {
       console.log(`Spieler ${playerName} (ID: ${userId}) ist zurückgekehrt.`);
       gameState.players[existingPlayerIndex].socketId = socket.id;
       gameState.players[existingPlayerIndex].connected = true;
-      gameState.players[existingPlayerIndex].name = playerName; // Name aktualisieren
+      gameState.players[existingPlayerIndex].name = playerName; 
     } else {
       // NEUER SPIELER
       if (gameState.state === 'LOBBY') {
@@ -77,7 +77,7 @@ io.on('connection', (socket) => {
           connected: true
         });
       } else {
-        socket.emit('game_error', 'Das Spiel läuft bereits. Bitte warten bis zur nächsten Runde.');
+        socket.emit('game_error', 'Ты опоздал, сладкий. Игра уже идёт - Подожди следующую, вдруг повезёт.');
         return;
       }
     }
@@ -115,7 +115,7 @@ io.on('connection', (socket) => {
     // Verhindert den Absturz 
     if (!gameState.stories || !gameState.stories[storyIndex]) {
       console.error(`FEHLER: Story Index ${storyIndex} nicht gefunden! Wahrscheinlich Server-Neustart.`);
-      socket.emit('game_error', 'Server-Status verloren. Bitte Seite neu laden oder Spiel neu starten.');
+      socket.emit('game_error', 'Сервер всё забыл. Да-да, как твой бывший после пятницы. Обнови страницу или начни заново.');
       return;
     }
 
@@ -125,7 +125,7 @@ io.on('connection', (socket) => {
 
     // Text speichern
     gameState.stories[storyIndex].parts.push({
-      prompt: PROMPTS[gameState.currentRound] || "Unbekannt",
+      prompt: PROMPTS[gameState.currentRound] || "Кто-то загадочный…",
       text: text,
       author: gameState.players[playerIndex].name
     });
@@ -169,5 +169,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, () => {
-  console.log(`SERVER LÄUFT AUF PORT ${PORT}`);
+  console.log(`Сервер работает. Не сглазь! ${PORT}`);
 });
