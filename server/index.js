@@ -40,6 +40,7 @@ io.on('connection', (socket) => {
 
   socket.on('kick_player', (targetSocketId) => {
     console.log('Kick player:', targetSocketId);
+    io.to(targetSocketId).emit('kicked_notification');
     gameState.players = gameState.players.filter(p => p.socketId !== targetSocketId);
     
     io.emit('update_game', gameState);

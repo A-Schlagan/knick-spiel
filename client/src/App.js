@@ -69,15 +69,25 @@ function App() {
       alert(msg);
     });
 
+    socket.on("kicked_notification", () => {
+      // Status zurücksetzen
+      setIsJoined(false);
+      setGame(null);
+      setName("");
+      localStorage.removeItem("knick_username");
+      alert("Ой! Тебя стерли.");
+    });
+
     return () => {
       socket.off("update_game");
       socket.off("game_error");
+      socket.off("kicked_notification");
     };
   }, []);
 
   const joinGame = () => {
     if (name) {
-      localStorage.setItem("knick_username", name); // Name merken
+      localStorage.setItem("knick_username", name);
       socket.emit("join_game", { playerName: name, userId: userId });
       setIsJoined(true);
     }
@@ -97,28 +107,28 @@ function App() {
   // --- ACTIONS ---
 
   const emergencyReset = () => {
-    if(window.confirm("Обнулить? Серьёзно? Всё сотрётся. Вообще всё. Даже то, что “жалко”.!")) {
+    if (window.confirm("Обнулить? Серьёзно? Всё сотрётся. Вообще всё. Даже то, что “жалко”.!")) {
       socket.emit("reset_game");
     }
   };
 
   const kickPlayer = (socketId) => {
-    if(window.confirm("Удалить этого игрока? Никаких драм. Просто кнопка - и нет человека. ")) {
+    if (window.confirm("стереть этого игрока? Никаких драм. Просто кнопка - и нет человека. ")) {
       socket.emit("kick_player", socketId);
     }
   };
 
   // --- COMPONENTS ---
-  
+
   // Dieser Button muss VOR den return-Statements definiert sein
   const EmergencyButton = () => (
-    <div style={{position: 'absolute', top: '10px', right: '10px', zIndex: 999}}>
-        <button 
-            onClick={emergencyReset} 
-            style={{padding: '5px 10px', fontSize: '0.7rem', background: '#ef4444', minWidth: 'auto'}}
-        >
-            ⚠️ Reset
-        </button>
+    <div style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 999 }}>
+      <button
+        onClick={emergencyReset}
+        style={{ padding: '5px 10px', fontSize: '0.7rem', background: '#ef4444', minWidth: 'auto' }}
+      >
+        ⚠️ Reset
+      </button>
     </div>
   );
 
@@ -159,23 +169,23 @@ function App() {
     return (
       <div className="App">
         <EmergencyButton />
-        
+
         <div className="container center">
           <h2>Ждём начала...</h2>
 
           <div className="player-list">
             <h3>Игроки ({game.players.length}):</h3>
             {game.players.map((p, i) => (
-               <div key={i} className={`badge ${p.connected ? '' : 'disconnected'}`} style={{display: 'flex', alignItems: 'center', gap: '5px'}}>
-                 {p.name} {p.connected ? '' : '(offline)'}
-                 <span 
-                    onClick={() => kickPlayer(p.socketId)}
-                    style={{cursor: 'pointer', color: '#ff4d4d', fontWeight: 'bold', marginLeft: '5px'}}
-                    title="Kicken"
-                 >
-                    ✕
-                 </span>
-               </div>
+              <div key={i} className={`badge ${p.connected ? '' : 'disconnected'}`} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                {p.name} {p.connected ? '' : '(offline)'}
+                <span
+                  onClick={() => kickPlayer(p.socketId)}
+                  style={{ cursor: 'pointer', color: '#ff4d4d', fontWeight: 'bold', marginLeft: '5px' }}
+                  title="Kicken"
+                >
+                  ✕
+                </span>
+              </div>
             ))}
           </div>
 
@@ -184,9 +194,11 @@ function App() {
           ) : (
             <p>Ожидаем минимум 2 игроков…</p>
           )}
-          
+
           <div className="qr-box">
-             <QRCode value={window.location.href} size={90} bgColor="transparent" fgColor="#d8b4fe" />
+            <QRCode value={window.location.href} size={90} bgColor="transparent" fgColor="#d8b4fe" />
+            <p style={{ color: '#fff', margin: '5px 0 0 0' }}>Донат! 😁</p>
+            <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
           </div>
         </div>
       </div>
@@ -200,7 +212,7 @@ function App() {
     return (
       <div className="App">
         <EmergencyButton />
-        
+
         <div className="container center">
           <div className="progress-bar">
             Раунд {game.currentRound + 1} из {PROMPTS.length}
@@ -236,7 +248,7 @@ function App() {
     return (
       <div className="App">
         <EmergencyButton />
-        
+
         <div className="container">
           <h1>Истории:</h1>
           <div className="stories-grid">
