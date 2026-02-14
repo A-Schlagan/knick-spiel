@@ -39,6 +39,18 @@ function App() {
   const wakeLockRef = useRef(null);
   const prevRoundRef = useRef(-1);
 
+  const enterFullscreen = () => {
+    const elem = document.documentElement;
+    // verschiedene Browser:
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen().catch((err) => console.log(err));
+    } else if (elem.webkitRequestFullscreen) { /* Safari */
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { /* IE11 */
+      elem.msRequestFullscreen();
+    }
+  };
+
   const triggerVibrate = (pattern) => {
     if (navigator.vibrate) {
       navigator.vibrate(pattern);
@@ -162,6 +174,7 @@ function App() {
   }, []);
 
   const joinGame = () => {
+    enterFullscreen();
     if (name) {
       localStorage.setItem("knick_username", name);
       socket.emit("join_game", { playerName: name, userId: userId });
@@ -170,6 +183,7 @@ function App() {
   };
 
   const startGame = () => {
+    enterFullscreen();
     socket.emit("start_game");
   };
 
@@ -196,15 +210,15 @@ function App() {
     }).then((result) => {
       if (result.isConfirmed) {
         socket.emit("reset_game");
-        
+
         Swal.fire({
-            title: 'Boom! 💥',
-            text: 'Всё.',
-            timer: 1500,
-            showConfirmButton: false,
-            background: '#1f1128',
-            color: '#fff',
-            icon: 'success'
+          title: 'Boom! 💥',
+          text: 'Всё.',
+          timer: 1500,
+          showConfirmButton: false,
+          background: '#1f1128',
+          color: '#fff',
+          icon: 'success'
         });
       }
     });
@@ -311,6 +325,7 @@ function App() {
             <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
           </div>
         </div>
+        <ContactLink />
       </div>
     );
   }
