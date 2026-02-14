@@ -18,6 +18,7 @@ const io = new Server(server, {
 
 // Die Fragen für das Knick-Spiel
 const PROMPTS = [
+  "Когда?",
   "Кто?",
   "С кем?",
   "Где?",

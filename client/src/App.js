@@ -10,6 +10,7 @@ import ContactLink from './ContactLink';
 const socket = io.connect("https://knick-spiel.onrender.com");
 
 const PROMPTS = [
+  "Когда? (например: когда Наташа чистила зубы)",
   "Кто? (например: грустный клоун)",
   "С кем? (например: с Бэтменом)",
   "Где? (например: в сауне)",
@@ -266,9 +267,8 @@ function App() {
           <h2>Дайте мне бумажку,<br />вытереть какашку<br />💩</h2>
 
           <div className="card">
-            <p>Введи своё имя:</p>
             <input
-              placeholder=". . . "
+              placeholder="Пиши имя..."
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && joinGame()}

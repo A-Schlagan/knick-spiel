@@ -48,12 +48,12 @@ h1, h2, h3 {
   margin: 0 0 16px 0;
 }
 
-/* --- STORY RESULTS DESIGN (NEU & RICHTIG) --- */
+/* --- STORY RESULTS DESIGN --- */
 
 .stories-grid {
   display: flex;
   flex-direction: column;
-  gap: 40px; 
+  gap: 100px; 
   width: 100%;
 }
 
@@ -79,42 +79,36 @@ h1, h2, h3 {
 
 .story-content {
   /* Der Container für den Inhalt */
-  background: var(--bg-card); /* Dunkler Hintergrund nur für den Textbereich */
+  background: var(--bg-card);
   padding: 25px;
   border-radius: 20px;
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0px; 
+  border: 1px;
 }
 
 .story-line {
   display: grid;
-  /* Das Layout: Links 140px Platz für Frage, Rechts der Rest für Text */
-  grid-template-columns: 140px 1fr; 
-  gap: 20px;
-  align-items: baseline; /* Text auf gleicher Linie ausrichten */
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05); /* Sehr feine Linie zur Trennung */
-  padding-bottom: 8px;
-}
-
-/* Die letzte Linie braucht keinen Strich mehr */
-.story-line:last-child {
-  border-bottom: none;
+  grid-template-columns: 110px 1fr; 
+  gap: 10px;
+  align-items: baseline; 
+  padding-bottom: 0px;
 }
 
 .story-label {
-  /* Das Styling für die FRAGEN (Links) */
-  text-align: right; /* Rechtsbündig zum Text hin */
-  font-size: 0.75rem; /* Klein */
-  color: rgba(255, 255, 255, 0.3); /* Stark ausgeblendet (grau/transparent) */
+  /* Das Styling für die FRAGEN */
+  text-align: right; 
+  font-size: 0.65rem; 
+  color: rgba(255, 255, 255, 0.185); 
   font-weight: normal;
   line-height: 1.6;
 }
 
 .story-text {
-  /* Das Styling für die ANTWORTEN (Rechts) */
+  /* Das Styling für die ANTWORTEN */
   font-size: 1.15rem;
   color: #ffffff;
   font-weight: 500;
@@ -126,7 +120,7 @@ h1, h2, h3 {
 @media (max-width: 450px) {
   .story-line {
     grid-template-columns: 1fr; /* Untereinander */
-    gap: 2px;
+    gap: 0.1px;
   }
   
   .story-label {
