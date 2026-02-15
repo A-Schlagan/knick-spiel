@@ -1,10 +1,12 @@
 // App.js
 import React, { useState, useEffect, useRef } from 'react';
 import io from 'socket.io-client';
-import QRCode from 'react-qr-code';
+import { default as LibQRCode } from 'react-qr-code';
 import Swal from 'sweetalert2';
 import './App.css';
 import ContactLink from './ContactLink';
+import QRCode from './GameQR';
+import GameQR from './GameQR';
 
 // URL anpassen, falls nötig
 const socket = io.connect("https://knick-spiel.onrender.com");
@@ -275,13 +277,7 @@ function App() {
             />
             <button onClick={joinGame}>Врывайся в игру! ✅</button>
           </div>
-
-          <div className="qr-box">
-            <QRCode value={window.location.href} size={90} bgColor="transparent"
-              fgColor="#d8b4fe" />
-            <p style={{ color: '#fff', margin: '5px 0 0 0' }}>Донат! 😁</p>
-            <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
-          </div>
+          <GameQR />
         </div>
         <ContactLink />
       </div>
@@ -318,12 +314,7 @@ function App() {
           ) : (
             <p>Ожидаем минимум 2 игроков…</p>
           )}
-
-          <div className="qr-box">
-            <QRCode value={window.location.href} size={90} bgColor="transparent" fgColor="#d8b4fe" />
-            <p style={{ color: '#fff', margin: '5px 0 0 0' }}>Донат! 😁</p>
-            <p style={{ color: '#fff', margin: '2px 0 0 0' }}>Шучу… ссылка на игру.</p>
-          </div>
+          <GameQR />
         </div>
         <ContactLink />
       </div>

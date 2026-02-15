@@ -22,24 +22,71 @@
   flex: 1; 
 }
 
+/* --- QR BOX --- */
+
 .qr-box {
-  background: #1f1128; 
+  position: relative;
+  z-index: 1;   
   padding: 20px;
-  border-radius: 20px;
-  display: flex;  
+  border-radius: 20px;  
+  display: flex;
   flex-direction: column;
-  align-items: center; 
+  align-items: center;
   justify-content: center;
-  box-shadow: 1px 10px 20px rgba(223, 12, 111, 0.274);
-  margin-top: 50px; 
+  margin-top: 50px;
   margin-bottom: 20px;
-  max-width: 200px; 
+  max-width: 200px;  
+  color: white;
+}
+
+.qr-box::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: -0px; 
+  left: -0px; 
+  right: -3px; 
+  bottom: -3px;
+  border-radius: 24px; 
+  background: conic-gradient(
+    from 0deg,
+    #db27788e, 
+    #d8b4fe67, 
+    #db2777, 
+    #d8b4fe67, 
+    #db277881  /* Abschluss */
+  );
+  filter: blur(20px); 
+  opacity: 0.5;
+  animation: pulse-glow 2.5s ease-in-out infinite alternate;
+}
+
+.qr-box::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #1f1128; 
+  border-radius: 20px;
+}
+
+/* Animation: Kleinerer Zoom-Effekt */
+@keyframes pulse-glow {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1); 
+    opacity: 1;
+  }
 }
 
 .qr-box p {
-  color: #1f1128;
+  position: relative;
+  z-index: 2;
   margin-top: 5px;
-  font-weight: bold;
+  text-shadow: 0 2px 2px rgba(0,0,0,0.5);
 }
 
 h1, h2, h3 {
