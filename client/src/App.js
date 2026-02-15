@@ -90,15 +90,15 @@ function App() {
     }
 
     if (game.state === 'RESULTS' && prevRoundRef.current !== 'RESULTS') {
-        setRevealedCount(1);
-        prevRoundRef.current = 'RESULTS';
+      setRevealedCount(1);
+      prevRoundRef.current = 'RESULTS';
     }
   }, [game]);
 
   // Automatisches Scrollen nach unten
   useEffect(() => {
     if (game && game.state === 'RESULTS' && bottomRef.current) {
-        bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [revealedCount, game]);
 
@@ -244,17 +244,17 @@ function App() {
 
   const generateShareText = () => {
     if (!game || !game.stories) return "";
-    
+
     let fullText = "💩 Результаты игры 💩\n\n";
-    
+
     game.stories.forEach((story, index) => {
-        fullText += `📖 История #${index + 1}:\n`;
-        story.parts.forEach(part => {
-            fullText += ` ${part.text}\n`;
-        });
-        fullText += "\n😂😂😂😂😂\n\n";
+      fullText += `📖 История #${index + 1}:\n`;
+      story.parts.forEach(part => {
+        fullText += ` ${part.text}\n`;
+      });
+      fullText += "\n😂😂😂😂😂\n\n";
     });
-    
+
     return encodeURIComponent(fullText);
   };
 
@@ -316,11 +316,29 @@ function App() {
           <div className="player-list">
             <h3>Игроки ({game.players.length}):</h3>
             {game.players.map((p, i) => (
-              <div key={i} className={`badge ${p.connected ? '' : 'disconnected'}`} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                {p.name} {p.connected ? '' : '(offline)'}
+              <div
+                key={i}
+                className={`badge ${p.connected ? '' : 'disconnected'}`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between', 
+                  gap: '10px',
+                  minWidth: '150px' 
+                }}
+              >
+                <span style={{ textAlign: 'left' }}>
+                  {p.name} {p.connected ? '' : '(offline)'}
+                </span>
+
                 <span
                   onClick={() => kickPlayer(p.socketId)}
-                  style={{ cursor: 'pointer', color: '#ff4d4d', fontWeight: 'bold', marginLeft: '5px' }}
+                  style={{
+                    cursor: 'pointer',
+                    color: '#ff4d4d',
+                    fontWeight: 'bold',
+                    marginLeft: 'auto' 
+                  }}
                   title="Kicken"
                 >
                   ✕
@@ -330,7 +348,7 @@ function App() {
           </div>
 
           {game.players.length >= 2 ? (
-            <button className="btn-start" onClick={startGame}>Поехали!</button>
+            <button className="btn-start" onClick={startGame}>Все тут? Погнали!</button>
           ) : (
             <p>Ожидаем минимум 2 игроков…</p>
           )}
@@ -365,7 +383,7 @@ function App() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
               />
-              <button onClick={submitInput}>Отправить</button>
+              <button className="btn-submit" onClick={submitInput}>Отправить</button>
             </div>
           ) : (
             <div className="waiting-screen">
@@ -387,8 +405,8 @@ function App() {
       <div className="App">
         <EmergencyButton />
         <div className="container">
-          <h1>Истории:</h1>
-          
+          <h1 className='storish1'>Истории:</h1>
+
           <div className="stories-grid">
             {visibleStories.map((story, i) => (
               <div key={i} className="story-card fade-in-up"> {/* fade-in-up Klasse für Animation */}
@@ -403,37 +421,37 @@ function App() {
                 </div>
               </div>
             ))}
-            
+
             {/* Unsichtbares Element zum hinscrollen */}
             <div ref={bottomRef} style={{ height: '20px' }}></div>
           </div>
 
           <div className="controls-area">
             {!allStoriesShown ? (
-                <button 
-                    className="btn-next-story" 
-                    onClick={() => setRevealedCount(prev => prev + 1)}
-                >
-                    Лови следующую историю 👇
-                </button>
+              <button
+                className="btn-next-story"
+                onClick={() => setRevealedCount(prev => prev + 1)}
+              >
+                Следующая стори 👇
+              </button>
             ) : (
-                <div className="final-actions fade-in-up">
-                    <h3>Понравилось? Отправь друзьям:</h3>
-                    <div className="share-buttons">
-                        <button className="btn-share whatsapp" onClick={shareWhatsApp}>
-                           WhatsApp
-                        </button>
-                        <button className="btn-share telegram" onClick={shareTelegram}>
-                           Telegram
-                        </button>
-                    </div>
-                    
-                    <div className="divider"></div>
-
-                    <button className="btn-restart" onClick={emergencyReset}>
-                        🔄 Играть заново
-                    </button>
+              <div className="final-actions fade-in-up">
+                <h3>Понравилось? Отправь друзьям:</h3>
+                <div className="share-buttons">
+                  <button className="btn-share whatsapp" onClick={shareWhatsApp}>
+                    WhatsApp
+                  </button>
+                  <button className="btn-share telegram" onClick={shareTelegram}>
+                    Telegram
+                  </button>
                 </div>
+
+                <div className="divider"></div>
+
+                <button className="btn-restart" onClick={emergencyReset}>
+                  🔄 Играть заново
+                </button>
+              </div>
             )}
           </div>
         </div>

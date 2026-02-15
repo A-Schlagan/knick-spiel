@@ -6,11 +6,9 @@ export default function ContactLink() {
   function handleTelegram() {
     window.open("https://t.me/Schlag_anfall", "_blank");
   }
-
-  function handleEmail() {
-    const subject = encodeURIComponent("Feedback zum Spiel");
-    window.location.href = `mailto:Alexander.schlagan@gmail.com?subject=${subject}`;
-  }
+  function handleWhatsApp () {
+    window.open(`https://wa.me/`, '_blank');
+  };
 
   return (
     <div className="contact-link">
@@ -26,8 +24,8 @@ export default function ContactLink() {
           <button onClick={handleTelegram} className="contact-opt">
             Telegram
           </button>
-          <button onClick={handleEmail} className="contact-opt">
-            Email
+          <button onClick={handleWhatsApp} className="contact-opt">
+            WhatsApp
           </button>
           <button 
             onClick={() => setShowOptions(false)} 
