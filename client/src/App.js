@@ -1,11 +1,9 @@
 // App.js
 import React, { useState, useEffect, useRef } from 'react';
 import io from 'socket.io-client';
-import { default as LibQRCode } from 'react-qr-code';
 import Swal from 'sweetalert2';
 import './App.css';
 import ContactLink from './ContactLink';
-import QRCode from './GameQR';
 import GameQR from './GameQR';
 
 // URL anpassen, falls nötig
@@ -275,7 +273,7 @@ function App() {
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && joinGame()}
             />
-            <button onClick={joinGame}>Врывайся в игру! ✅</button>
+            <button onClick={joinGame}>Врывайся в игру! </button>
           </div>
           <GameQR />
         </div>

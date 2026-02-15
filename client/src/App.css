@@ -54,7 +54,7 @@
     #d8b4fe67, 
     #db2777, 
     #d8b4fe67, 
-    #db277881  /* Abschluss */
+    #db277881  
   );
   filter: blur(20px); 
   opacity: 0.5;
@@ -70,7 +70,6 @@
   border-radius: 20px;
 }
 
-/* Animation: Kleinerer Zoom-Effekt */
 @keyframes pulse-glow {
   0% {
     transform: scale(1);
