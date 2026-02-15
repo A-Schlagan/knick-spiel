@@ -245,17 +245,16 @@ function App() {
   const generateShareText = () => {
     if (!game || !game.stories) return "";
     
-    let fullText = "🔥 Knick-Spiel Результаты 🔥\n\n";
+    let fullText = "💩 Результаты игры 💩\n\n";
     
     game.stories.forEach((story, index) => {
         fullText += `📖 История #${index + 1}:\n`;
         story.parts.forEach(part => {
-            fullText += `${part.prompt} ${part.text}\n`;
+            fullText += ` ${part.text}\n`;
         });
-        fullText += "\n------------------\n\n";
+        fullText += "\n😂😂😂😂😂\n\n";
     });
     
-    fullText += "Сыграно на: https://knick-spiel.onrender.com";
     return encodeURIComponent(fullText);
   };
 
