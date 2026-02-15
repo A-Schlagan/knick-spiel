@@ -3,34 +3,42 @@ import { useState } from "react";
 export default function ContactLink() {
   const [showOptions, setShowOptions] = useState(false);
 
-  function handleTelegram() {
-    window.open("https://t.me/Schlag_anfall", "_blank");
-  }
-  function handleWhatsApp () {
-    window.open(`https://wa.me/`, '_blank');
-  };
-
   return (
-    <div className="contact-link">
+    <div className="contact-container">
       {!showOptions ? (
         <button 
-          className="contact-btn-main" 
+          className="contact-trigger-btn" 
           onClick={() => setShowOptions(true)}
+          type="button"
         >
+          {/* Dein Originaltext */}
           фидбеки, дикпики — всё сюда!
         </button>
       ) : (
         <div className="contact-options-row">
-          <button onClick={handleTelegram} className="contact-opt">
+          <a 
+            href="https://t.me/Schlag_anfall" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="contact-opt telegram"
+          >
             Telegram
-          </button>
-          <button onClick={handleWhatsApp} className="contact-opt">
+          </a>
+
+          <a 
+            href="https://wa.me/491725888081" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="contact-opt whatsapp"
+          >
             WhatsApp
-          </button>
+          </a>
+
           <button 
             onClick={() => setShowOptions(false)} 
             className="contact-close"
             title="Schließen"
+            type="button"
           >
             ✕
           </button>
