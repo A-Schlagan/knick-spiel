@@ -36,7 +36,8 @@ function App() {
   const [input, setInput] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
-
+  const [revealedCount, setRevealedCount] = useState(1);
+  const bottomRef = useRef(null);
   const wakeLockRef = useRef(null);
   const prevRoundRef = useRef(-1);
 
@@ -80,30 +81,26 @@ function App() {
 
   useEffect(() => {
     if (!game) return;
+    // WakeLock & Vibration 
+    game.state === 'PLAYING' ? toggleWakeLock(true) : toggleWakeLock(false);
 
-    // SCREEN ALWAYS ON
-    if (game.state === 'PLAYING') {
-      toggleWakeLock(true);
-    } else {
-      toggleWakeLock(false);
+    if (game.state === 'PLAYING' && game.currentRound !== prevRoundRef.current) {
+      prevRoundRef.current = game.currentRound;
+      triggerVibrate(game.currentRound === 0 ? [300] : [100, 50, 100]);
     }
 
-    // VIBRATION
-    if (game.state === 'PLAYING') {
-      if (game.currentRound !== prevRoundRef.current) {
-        prevRoundRef.current = game.currentRound;
-        if (game.currentRound === 0) {
-          // SPIEL START
-          triggerVibrate([300]);
-        } else {
-          // NÄCHSTE RUNDE: 
-          triggerVibrate([100, 50, 100]);
-        }
-      }
-    } else {
-      prevRoundRef.current = -1;
+    if (game.state === 'RESULTS' && prevRoundRef.current !== 'RESULTS') {
+        setRevealedCount(1);
+        prevRoundRef.current = 'RESULTS';
     }
   }, [game]);
+
+  // Automatisches Scrollen nach unten
+  useEffect(() => {
+    if (game && game.state === 'RESULTS' && bottomRef.current) {
+        bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [revealedCount, game]);
 
   // 1. User ID initialisieren
   useEffect(() => {
@@ -132,6 +129,7 @@ function App() {
       if (data.state === 'LOBBY') {
         setHasSubmitted(false);
         setInput("");
+        setRevealedCount(1);
       }
     });
 
@@ -242,6 +240,31 @@ function App() {
         socket.emit("kick_player", socketId);
       }
     });
+  };
+
+  const generateShareText = () => {
+    if (!game || !game.stories) return "";
+    
+    let fullText = "🔥 Knick-Spiel Результаты 🔥\n\n";
+    
+    game.stories.forEach((story, index) => {
+        fullText += `📖 История #${index + 1}:\n`;
+        story.parts.forEach(part => {
+            fullText += `${part.prompt} ${part.text}\n`;
+        });
+        fullText += "\n------------------\n\n";
+    });
+    
+    fullText += "Сыграно на: https://knick-spiel.onrender.com";
+    return encodeURIComponent(fullText);
+  };
+
+  const shareWhatsApp = () => {
+    window.open(`https://wa.me/?text=${generateShareText()}`, '_blank');
+  };
+
+  const shareTelegram = () => {
+    window.open(`https://t.me/share/url?url=https://knick-spiel.onrender.com&text=${generateShareText()}`, '_blank');
   };
 
   // --- COMPONENTS ---
@@ -359,15 +382,17 @@ function App() {
 
   // 4. RESULTS
   if (game && game.state === 'RESULTS') {
+    const visibleStories = game.stories.slice(0, revealedCount);
+    const allStoriesShown = revealedCount >= game.stories.length;
     return (
       <div className="App">
         <EmergencyButton />
-
         <div className="container">
           <h1>Истории:</h1>
+          
           <div className="stories-grid">
-            {game.stories.map((story, i) => (
-              <div key={i} className="story-card">
+            {visibleStories.map((story, i) => (
+              <div key={i} className="story-card fade-in-up"> {/* fade-in-up Klasse für Animation */}
                 <h3>История #{i + 1}</h3>
                 <div className="story-content">
                   {story.parts.map((part, idx) => (
@@ -379,8 +404,39 @@ function App() {
                 </div>
               </div>
             ))}
+            
+            {/* Unsichtbares Element zum hinscrollen */}
+            <div ref={bottomRef} style={{ height: '20px' }}></div>
           </div>
-          <button className="btn-start" onClick={emergencyReset}>Начать новый раунд</button>
+
+          <div className="controls-area">
+            {!allStoriesShown ? (
+                <button 
+                    className="btn-next-story" 
+                    onClick={() => setRevealedCount(prev => prev + 1)}
+                >
+                    Лови следующую историю 👇
+                </button>
+            ) : (
+                <div className="final-actions fade-in-up">
+                    <h3>Понравилось? Отправь друзьям:</h3>
+                    <div className="share-buttons">
+                        <button className="btn-share whatsapp" onClick={shareWhatsApp}>
+                           WhatsApp
+                        </button>
+                        <button className="btn-share telegram" onClick={shareTelegram}>
+                           Telegram
+                        </button>
+                    </div>
+                    
+                    <div className="divider"></div>
+
+                    <button className="btn-restart" onClick={emergencyReset}>
+                        🔄 Играть заново
+                    </button>
+                </div>
+            )}
+          </div>
         </div>
       </div>
     );
