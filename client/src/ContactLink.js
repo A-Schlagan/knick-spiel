@@ -11,7 +11,6 @@ export default function ContactLink() {
           onClick={() => setShowOptions(true)}
           type="button"
         >
-          {/* Dein Originaltext */}
           фидбеки, дикпики — всё сюда!
         </button>
       ) : (
