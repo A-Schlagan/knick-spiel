@@ -6,6 +6,7 @@ const cors = require('cors');
 
 const app = express();
 app.use(cors());
+app.get('/ping', (req, res) => res.send('Game is alive!'));
 
 const server = http.createServer(app);
 
