@@ -23,6 +23,10 @@ const T = {
     kickCancel: "ой 😱, назад!",
     allHereBtn: "Все тут? Погнали!",
     waitMinTwo: "Ожидаем минимум 2 игроков…",
+    startConfirmTitle: "Стоп! Все зашли?",
+    startConfirmText: "Нас сейчас {count}. Точно начинаем?",
+    startConfirmYes: "Да, погнали!",
+    startConfirmNo: "Подожди",
     round: "Раунд",
     outOf: "из",
     question: "Вопрос:",
@@ -70,6 +74,10 @@ const T = {
     kickCancel: "😱 oh nein, zurück!",
     allHereBtn: "Alle da? Los geht's!",
     waitMinTwo: "Warten auf mind. 2 Personen…",
+    startConfirmTitle: "STOP!",
+    startConfirmText: "{count} Personen angemeldet<br />Sind das alle?",
+    startConfirmYes: "Ja, los geht's!",
+    startConfirmNo: "Nein, noch warten",
     round: "Runde",
     outOf: "von",
     question: "Frage:",
@@ -271,8 +279,25 @@ function App() {
   };
 
   const startGame = () => {
-    enterFullscreen();
-    socket.emit("start_game");
+    const confirmText = t.startConfirmText.replace('{count}', game.players.length);
+
+    Swal.fire({
+      title: t.startConfirmTitle,
+      html: confirmText,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#6d28d9', 
+      cancelButtonColor: '#3085d6', 
+      confirmButtonText: t.startConfirmYes,
+      cancelButtonText: t.startConfirmNo,
+      background: '#1f1128',
+      color: '#ffffff'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        enterFullscreen();
+        socket.emit("start_game");
+      }
+    });
   };
 
   const submitInput = () => {
