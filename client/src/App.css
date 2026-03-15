@@ -214,6 +214,40 @@ button:active {
   background: linear-gradient(135deg, #229ED9 0%, #0088cc 100%);
 }
 
+.lang-switcher {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.lang-btn {
+  padding: 8px 16px;
+  min-width: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: none;
+}
+
+.lang-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.lang-btn.active {
+  background: #d8b4fe;
+  color: #1f1128;
+  border-color: #d8b4fe;
+  box-shadow: 0 0 10px rgba(216, 180, 254, 0.4);
+  transform: none;
+}
+
 /* =========================================
    5. GAME UI ELEMENTS
    ========================================= */

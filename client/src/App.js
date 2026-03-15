@@ -367,16 +367,18 @@ function App() {
   );
 
   const LangSwitcher = () => (
-    <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '20px' }}>
+    <div className="lang-switcher">
       <button 
+        className={`lang-btn ${lang === 'ru' ? 'active' : ''}`}
         onClick={() => changeLang('ru')} 
-        style={{ padding: '8px 16px', background: lang === 'ru' ? '#d8b4fe' : 'rgba(255,255,255,0.1)', color: lang === 'ru' ? '#1f1128' : '#fff', minWidth: 'auto', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)' }}>
-        🇷🇺
+      >
+        RU
       </button>
       <button 
+        className={`lang-btn ${lang === 'de' ? 'active' : ''}`}
         onClick={() => changeLang('de')} 
-        style={{ padding: '8px 16px', background: lang === 'de' ? '#d8b4fe' : 'rgba(255,255,255,0.1)', color: lang === 'de' ? '#1f1128' : '#fff', minWidth: 'auto', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)' }}>
-        🇩🇪
+      >
+        DE
       </button>
     </div>
   );
