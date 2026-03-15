@@ -9,17 +9,103 @@ import GameQR from './GameQR';
 // URL anpassen, falls nötig
 const socket = io.connect("https://knick-spiel.onrender.com");
 
-const PROMPTS = [
-  "Когда? (например: когда Наташа чистила зубы)",
-  "Кто? (например: грустный клоун)",
-  "С кем? (например: с Бэтменом)",
-  "Где? (например: в сауне)",
-  "Что они делали? (например: вязали носки)",
-  "Для чего? (для того, чтобы...)",
-  "Чем всё закончилось? (например: в итоге они поженились.)"
-];
+const T = {
+  ru: {
+    title: "Дайте мне бумажку,<br />вытереть какашку<br />💩",
+    namePlaceholder: "Пиши имя...",
+    joinBtn: "Врывайся в игру!",
+    waitingLobby: "Ждём начала...",
+    players: "Игроки",
+    offline: "(offline)",
+    kickTitle: "Удалить игрока?",
+    kickText: "Никаких драм. Просто кнопка - и нет человечка.",
+    kickConfirm: "Удалить!",
+    kickCancel: "ой 😱, назад!",
+    allHereBtn: "Все тут? Погнали!",
+    waitMinTwo: "Ожидаем минимум 2 игроков…",
+    round: "Раунд",
+    outOf: "из",
+    question: "Вопрос:",
+    inputPlaceholder: "Пиши здесь...",
+    submitBtn: "Отправить",
+    waitingOthers: "Ждём остальных...",
+    finished: "отмучились",
+    storiesTitle: "Истории:",
+    storyHash: "История #",
+    nextStoryBtn: "Следующая стори 👇",
+    shareTitle: "Понравилось? Отправь друзьям:",
+    playAgainBtn: "🔄 Играть заново",
+    resetTitle: "Обнулить?",
+    resetText: "Серьёзно? Всё сотрётся. Вообще всё. Даже то, что “жалко”!",
+    resetConfirm: "Да, стереть!",
+    resetCancel: "Отмена",
+    resetBoom: "Всё.",
+    errorTitle: "Ошибка!💩",
+    errorOk: "OK",
+    kickedTitle: "Ой",
+    kickedText: "Тебя стерли!💀",
+    kickedOk: "Понятно...😒",
+    shareResults: "💩 Результаты игры 💩",
+    prompts: [
+      "Когда? (например: когда Наташа чистила зубы)",
+      "Кто? (например: грустный клоун)",
+      "С кем? (например: с Бэтменом)",
+      "Где? (например: в сауне)",
+      "Что они делали? (например: вязали носки)",
+      "Для чего? (для того, чтобы...)",
+      "Чем всё закончилось? (например: в итоге они поженились.)"
+    ],
+    shortPrompts: ["Когда?", "Кто?", "С кем?", "Где?", "Что делали?", "чтобы...", "В итоге?"]
+  },
+  de: {
+    title: "Das Knick-Spiel<br />💩",
+    namePlaceholder: "Dein Name...",
+    joinBtn: "Ab ins Spiel!",
+    waitingLobby: "Warten auf den Start...",
+    players: "Mitspielende",
+    offline: "(offline)",
+    kickTitle: "Person entfernen?",
+    kickText: "Kein Drama. Nur ein Klick und und tschüss.",
+    kickConfirm: "Rauswerfen!",
+    kickCancel: "😱 oh nein, zurück!",
+    allHereBtn: "Alle da? Los geht's!",
+    waitMinTwo: "Warten auf mind. 2 Personen…",
+    round: "Runde",
+    outOf: "von",
+    question: "Frage:",
+    inputPlaceholder: "Schreibe hier...",
+    submitBtn: "Senden",
+    waitingOthers: "Warten auf die anderen...",
+    finished: "sind fertig",
+    storiesTitle: "Geschichten:",
+    storyHash: "Geschichte #",
+    nextStoryBtn: "Nächste Story 👇",
+    shareTitle: "Gefällt's dir? Teile es mit Freunden:",
+    playAgainBtn: "🔄 Nochmal spielen",
+    resetTitle: "Zurücksetzen?",
+    resetText: "Ernsthaft? Alles wird gelöscht. Einfach alles!",
+    resetConfirm: "Ja, löschen!",
+    resetCancel: "Abbrechen",
+    resetBoom: "Alles weg.",
+    errorTitle: "Fehler!💩",
+    errorOk: "OK",
+    kickedTitle: "Oh",
+    kickedText: "Du wurdest gelöscht!💀",
+    kickedOk: "Alles klar...😒",
+    shareResults: "💩 Spielergebnisse 💩",
+    prompts: [
+      "Wann? (z.B. Mitten im wichtigsten Zoom-Call)",
+      "Wer? (z.B. Ein passiv-aggressiver Steuerberater)",
+      "Mit wem? (z.B. mit dem Aldi-Kassierer)",
+      "Wo? (z.B. in einer Sauna)",
+      "Was haben sie gemacht? (z.B. haben Bewerbungen geschrieben)",
+      "Wofür? (z.B. um endlich mal wieder etwas zu spüren.)",
+      "Wie endete es? (z.B. am Ende haben sie geheiratet.)"
+    ],
+    shortPrompts: ["Wann?", "Wer?", "Mit wem?", "Wo?", "Was gemacht?", "Um...?", "Am Ende..."]
+  }
+};
 
-// HILFSFUNKTION: User ID generieren oder aus dem Speicher holen
 const getUserId = () => {
   let id = localStorage.getItem("knick_userid");
   if (!id) {
@@ -30,6 +116,7 @@ const getUserId = () => {
 };
 
 function App() {
+  const [lang, setLang] = useState(() => localStorage.getItem("knick_lang") || "ru");
   const [name, setName] = useState("");
   const [userId, setUserId] = useState("");
   const [game, setGame] = useState(null);
@@ -41,9 +128,15 @@ function App() {
   const wakeLockRef = useRef(null);
   const prevRoundRef = useRef(-1);
 
+  const t = T[lang];
+
+  const changeLang = (newLang) => {
+    setLang(newLang);
+    localStorage.setItem("knick_lang", newLang);
+  };
+
   const enterFullscreen = () => {
     const elem = document.documentElement;
-    // verschiedene Browser:
     if (elem.requestFullscreen) {
       elem.requestFullscreen().catch((err) => console.log(err));
     } else if (elem.webkitRequestFullscreen) { /* Safari */
@@ -59,17 +152,15 @@ function App() {
     }
   };
 
-  // 2. ALWAYS ON (Wake Lock)
+  // 2. ALWAYS ON
   const toggleWakeLock = async (shouldBeOn) => {
     try {
       if (shouldBeOn && !wakeLockRef.current) {
-        // Einschalten
         if ('wakeLock' in navigator) {
           wakeLockRef.current = await navigator.wakeLock.request('screen');
           console.log("💡 Screen Wake Lock: AKTIV");
         }
       } else if (!shouldBeOn && wakeLockRef.current) {
-        // Ausschalten
         await wakeLockRef.current.release();
         wakeLockRef.current = null;
         console.log("💡 Screen Wake Lock: FREIGEGEBEN");
@@ -102,12 +193,12 @@ function App() {
     }
   }, [revealedCount, game]);
 
-  // 1. User ID initialisieren
+  // User ID initialisieren
   useEffect(() => {
     const storedId = getUserId();
     setUserId(storedId);
 
-    // 2. Prüfen, ob wir schon einen Namen gespeichert haben (Auto-Reconnect)
+    // Auto-Reconnect
     const storedName = localStorage.getItem("knick_username");
     if (storedName) {
       setName(storedName);
@@ -115,7 +206,6 @@ function App() {
       setIsJoined(true);
     }
 
-    // 3. Socket Listener
     socket.on("update_game", (data) => {
       setGame(data);
 
@@ -136,29 +226,28 @@ function App() {
     socket.on("game_error", (msg) => {
       Swal.fire({
         icon: 'error',
-        title: 'Ошибка!💩',
-        text: msg,
+        title: T[lang].errorTitle,
+        text: msg, 
         background: '#1f1128',
         color: '#ffffff',
         confirmButtonColor: '#d8b4fe',
-        confirmButtonText: 'OK'
+        confirmButtonText: T[lang].errorOk
       });
     });
 
     socket.on("kicked_notification", () => {
-      // Status zurücksetzen
       setIsJoined(false);
       setGame(null);
       setName("");
       localStorage.removeItem("knick_username");
       Swal.fire({
         icon: 'warning',
-        title: 'Ой',
-        text: 'Тебя стерли!💀',
+        title: T[lang].kickedTitle,
+        text: T[lang].kickedText,
         background: '#1f1128',
         color: '#ffffff',
         confirmButtonColor: '#ef4444',
-        confirmButtonText: 'Понятно...😒'
+        confirmButtonText: T[lang].kickedOk
       });
     });
 
@@ -170,7 +259,7 @@ function App() {
         wakeLockRef.current.release().catch(() => { });
       }
     };
-  }, []);
+  }, [lang]);
 
   const joinGame = () => {
     enterFullscreen();
@@ -193,17 +282,17 @@ function App() {
     }
   };
 
-  // --- ACTIONS ---
+  // ACTIONS
   const emergencyReset = () => {
     Swal.fire({
-      title: 'Обнулить?',
-      text: "Серьёзно? Всё сотрётся. Вообще всё. Даже то, что “жалко”!",
+      title: t.resetTitle,
+      text: t.resetText,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#ef4444',
       cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Да, стереть!',
-      cancelButtonText: 'Отмена',
+      confirmButtonText: t.resetConfirm,
+      cancelButtonText: t.resetCancel,
       background: '#1f1128',
       color: '#ffffff'
     }).then((result) => {
@@ -212,7 +301,7 @@ function App() {
 
         Swal.fire({
           title: 'Boom! 💥',
-          text: 'Всё.',
+          text: t.resetBoom,
           timer: 1500,
           showConfirmButton: false,
           background: '#1f1128',
@@ -225,14 +314,14 @@ function App() {
 
   const kickPlayer = (socketId) => {
     Swal.fire({
-      title: 'Удалить игрока?',
-      text: "Никаких драм. Просто кнопка - и нет человечка.",
+      title: t.kickTitle,
+      text: t.kickText,
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#d33',
       cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Нах его!',
-      cancelButtonText: 'ой бля, назад!',
+      confirmButtonText: t.kickConfirm,
+      cancelButtonText: t.kickCancel,
       background: '#1f1128',
       color: '#ffffff'
     }).then((result) => {
@@ -245,12 +334,12 @@ function App() {
   const generateShareText = () => {
     if (!game || !game.stories) return "";
 
-    let fullText = "💩 Результаты игры 💩\n\n";
+    let fullText = `${t.shareResults}\n\n`;
 
     game.stories.forEach((story, index) => {
-      fullText += `📖 История #${index + 1}:\n`;
-      story.parts.forEach(part => {
-        fullText += ` ${part.text}\n`;
+      fullText += `📖 ${t.storyHash}${index + 1}:\n`;
+      story.parts.forEach((part, idx) => {
+        fullText += ` ${t.shortPrompts[idx]}: ${part.text}\n`;
       });
       fullText += "\n😂😂😂😂😂\n\n";
     });
@@ -266,8 +355,6 @@ function App() {
     window.open(`https://t.me/share/url?url=https://knick-spiel.onrender.com&text=${generateShareText()}`, '_blank');
   };
 
-  // --- COMPONENTS ---
-
   const EmergencyButton = () => (
     <div style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 999 }}>
       <button
@@ -279,42 +366,56 @@ function App() {
     </div>
   );
 
-  // --- RENDERING ---
+  const LangSwitcher = () => (
+    <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '20px' }}>
+      <button 
+        onClick={() => changeLang('ru')} 
+        style={{ padding: '8px 16px', background: lang === 'ru' ? '#d8b4fe' : 'rgba(255,255,255,0.1)', color: lang === 'ru' ? '#1f1128' : '#fff', minWidth: 'auto', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)' }}>
+        🇷🇺
+      </button>
+      <button 
+        onClick={() => changeLang('de')} 
+        style={{ padding: '8px 16px', background: lang === 'de' ? '#d8b4fe' : 'rgba(255,255,255,0.1)', color: lang === 'de' ? '#1f1128' : '#fff', minWidth: 'auto', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)' }}>
+        🇩🇪
+      </button>
+    </div>
+  );
 
-  // 1. LOGIN SCREEN
+  // LOGIN SCREEN
   if (!isJoined) {
     return (
       <div className="App">
         <div className="container center">
-          <h2>Дайте мне бумажку,<br />вытереть какашку<br />💩</h2>
+          <LangSwitcher />
+          <h2 dangerouslySetInnerHTML={{ __html: t.title }}></h2>
 
           <div className="card">
             <input
-              placeholder="Пиши имя..."
+              placeholder={t.namePlaceholder}
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && joinGame()}
             />
-            <button onClick={joinGame}>Врывайся в игру! </button>
+            <button onClick={joinGame}>{t.joinBtn}</button>
           </div>
-          <GameQR />
+          <GameQR lang={lang} />
         </div>
-        <ContactLink />
+        <ContactLink lang={lang} />
       </div>
     );
   }
 
-  // 2. LOBBY
+  // LOBBY
   if (game && game.state === 'LOBBY') {
     return (
       <div className="App">
         <EmergencyButton />
 
         <div className="container center">
-          <h2>Ждём начала...</h2>
+          <h2>{t.waitingLobby}</h2>
 
           <div className="player-list">
-            <h3>Игроки ({game.players.length}):</h3>
+            <h3>{t.players} ({game.players.length}):</h3>
             {game.players.map((p, i) => (
               <div
                 key={i}
@@ -328,7 +429,7 @@ function App() {
                 }}
               >
                 <span style={{ textAlign: 'left' }}>
-                  {p.name} {p.connected ? '' : '(offline)'}
+                  {p.name} {p.connected ? '' : t.offline}
                 </span>
 
                 <span
@@ -348,20 +449,20 @@ function App() {
           </div>
 
           {game.players.length >= 2 ? (
-            <button className="btn-start" onClick={startGame}>Все тут? Погнали!</button>
+            <button className="btn-start" onClick={startGame}>{t.allHereBtn}</button>
           ) : (
-            <p>Ожидаем минимум 2 игроков…</p>
+            <p>{t.waitMinTwo}</p>
           )}
-          <GameQR />
+          <GameQR lang={lang} />
         </div>
-        <ContactLink />
+        <ContactLink lang={lang} />
       </div>
     );
   }
 
-  // 3. GAME PLAYING
+  // GAME PLAYING
   if (game && game.state === 'PLAYING') {
-    const currentPrompt = PROMPTS[game.currentRound];
+    const currentPrompt = t.prompts[game.currentRound];
 
     return (
       <div className="App">
@@ -369,27 +470,27 @@ function App() {
 
         <div className="container center">
           <div className="progress-bar">
-            Раунд {game.currentRound + 1} из {PROMPTS.length}
+            {t.round} {game.currentRound + 1} {t.outOf} {t.prompts.length}
           </div>
 
           {!hasSubmitted ? (
             <div className="card">
-              <h3>Вопрос:</h3>
+              <h3>{t.question}</h3>
               <h2 className="highlight">{currentPrompt}</h2>
 
               <textarea
                 rows="4"
-                placeholder="Пиши здесь..."
+                placeholder={t.inputPlaceholder}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
               />
-              <button className="btn-submit" onClick={submitInput}>Отправить</button>
+              <button className="btn-submit" onClick={submitInput}>{t.submitBtn}</button>
             </div>
           ) : (
             <div className="waiting-screen">
               <div className="spinner"></div>
-              <h2>Ждём остальных...</h2>
-              <p>{game.inputsReceived} / {game.players.length} отмучились</p>
+              <h2>{t.waitingOthers}</h2>
+              <p>{game.inputsReceived} / {game.players.length} {t.finished}</p>
             </div>
           )}
         </div>
@@ -397,7 +498,7 @@ function App() {
     );
   }
 
-  // 4. RESULTS
+  // RESULTS
   if (game && game.state === 'RESULTS') {
     const visibleStories = game.stories.slice(0, revealedCount);
     const allStoriesShown = revealedCount >= game.stories.length;
@@ -405,16 +506,16 @@ function App() {
       <div className="App">
         <EmergencyButton />
         <div className="container">
-          <h1 className='storish1'>Истории:</h1>
+          <h1 className='storish1'>{t.storiesTitle}</h1>
 
           <div className="stories-grid">
             {visibleStories.map((story, i) => (
-              <div key={i} className="story-card fade-in-up"> {/* fade-in-up Klasse für Animation */}
-                <h3>История #{i + 1}</h3>
+              <div key={i} className="story-card fade-in-up"> 
+                <h3>{t.storyHash}{i + 1}</h3>
                 <div className="story-content">
                   {story.parts.map((part, idx) => (
                     <div key={idx} className="story-line">
-                      <span className="story-label">{part.prompt} </span>
+                      <span className="story-label">{t.shortPrompts[idx]} </span>
                       <span className="story-text">{part.text}</span>
                     </div>
                   ))}
@@ -422,7 +523,6 @@ function App() {
               </div>
             ))}
 
-            {/* Unsichtbares Element zum hinscrollen */}
             <div ref={bottomRef} style={{ height: '20px' }}></div>
           </div>
 
@@ -432,11 +532,11 @@ function App() {
                 className="btn-next-story"
                 onClick={() => setRevealedCount(prev => prev + 1)}
               >
-                Следующая стори 👇
+                {t.nextStoryBtn}
               </button>
             ) : (
               <div className="final-actions fade-in-up">
-                <h3>Понравилось? Отправь друзьям:</h3>
+                <h3>{t.shareTitle}</h3>
                 <div className="share-buttons">
                   <button className="btn-share whatsapp" onClick={shareWhatsApp}>
                     WhatsApp
@@ -449,7 +549,7 @@ function App() {
                 <div className="divider"></div>
 
                 <button className="btn-restart" onClick={emergencyReset}>
-                  🔄 Играть заново
+                  {t.playAgainBtn}
                 </button>
               </div>
             )}

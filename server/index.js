@@ -17,7 +17,6 @@ const io = new Server(server, {
   }
 });
 
-// Die Fragen für das Knick-Spiel
 const PROMPTS = [
   "Когда?",
   "Кто?",
@@ -30,8 +29,8 @@ const PROMPTS = [
 
 // Der zentrale Spielzustand
 let gameState = {
-  players: [],      //  { userId, socketId, name, connected }
-  state: 'LOBBY',   // 'LOBBY', 'PLAYING', 'RESULTS'
+  players: [],      
+  state: 'LOBBY',   
   stories: [],      
   currentRound: 0,  
   inputsReceived: 0 
@@ -64,13 +63,12 @@ io.on('connection', (socket) => {
     let existingPlayerIndex = gameState.players.findIndex(p => p.userId === userId);
 
     if (existingPlayerIndex !== -1) {
-      // SPIELER KOMMT ZURÜCK (Reconnect)
+      // Reconnect
       console.log(`Spieler ${playerName} (ID: ${userId}) ist zurückgekehrt.`);
       gameState.players[existingPlayerIndex].socketId = socket.id;
       gameState.players[existingPlayerIndex].connected = true;
       gameState.players[existingPlayerIndex].name = playerName; 
     } else {
-      // NEUER SPIELER
       if (gameState.state === 'LOBBY') {
         gameState.players.push({
           userId: userId,
@@ -87,7 +85,7 @@ io.on('connection', (socket) => {
     io.emit('update_game', gameState);
   });
 
-  // 2. Spiel starten
+  // Spiel starten
   socket.on('start_game', () => {
     if (gameState.players.length >= 2 && gameState.state === 'LOBBY') { 
       gameState.state = 'PLAYING';
@@ -103,7 +101,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  // 3. Antwort empfangen
+  // Antwort empfangen
   socket.on('submit_input', ({ text }) => {
     const playerIndex = gameState.players.findIndex(p => p.socketId === socket.id);
     
@@ -111,7 +109,7 @@ io.on('connection', (socket) => {
       console.log('Input von unbekanntem Socket ignoriert:', socket.id);
       return;
     }
-    // Berechnung, zu welcher Story der Beitrag gehört (Rotation)
+    // Story-Rotation
     const storyIndex = (playerIndex + gameState.currentRound) % gameState.players.length;
 
     // Verhindert den Absturz 
@@ -151,7 +149,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  // 5. Verbindungsabbruch
+  // Verbindungsabbruch
   socket.on('disconnect', () => {
     console.log('Verbindung getrennt:', socket.id);
 
