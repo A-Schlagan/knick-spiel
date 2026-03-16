@@ -18,6 +18,8 @@ Ein interaktives, browserbasiertes Echtzeit-Partyspiel, basierend auf dem klassi
 
 <img src="./assets/story.jpg" width="220" alt="Spielergebnis" />
 
+<img src="./assets/share_btn.jpg" width="220" alt="Buttons zum Teilen" />
+
 </p>
 
 
