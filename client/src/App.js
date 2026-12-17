@@ -59,7 +59,14 @@ const T = {
       "Для чего? (для того, чтобы...)",
       "Чем всё закончилось? (например: в итоге они поженились.)"
     ],
-    shortPrompts: ["Когда?", "Кто?", "С кем?", "Где?", "Что делали?", "чтобы...", "В итоге?"]
+    shortPrompts: ["Когда?", "Кто?", "С кем?", "Где?", "Что делали?", "чтобы...", "В итоге?"],
+    pwaTitle: "Установить как приложение? 📱",
+    pwaText: "Откроется на весь экран без адресной строки — играть гораздо удобнее!",
+    pwaConfirm: "Установить",
+    pwaLater: "Напомнить позже",
+    pwaIosText: "Нажми внизу <b>«Поделиться»</b> (квадрат со стрелкой вверх), а затем <b>«На экран „Домой“»</b>.",
+    pwaIosOk: "Понятно"
+
   },
   de: {
     title: "Das Knick-Spiel<br />💩",
@@ -110,7 +117,13 @@ const T = {
       "Wofür? (z.B. um endlich mal wieder etwas zu spüren.)",
       "Wie endete es? (z.B. am Ende haben sie geheiratet.)"
     ],
-    shortPrompts: ["Wann?", "Wer?", "Mit wem?", "Wo?", "Was gemacht?", "Um...?", "Am Ende..."]
+    shortPrompts: ["Wann?", "Wer?", "Mit wem?", "Wo?", "Was gemacht?", "Um...?", "Am Ende..."],
+    pwaTitle: "Als App installieren? 📱",
+    pwaText: "Startet im Vollbildmodus ohne Browser-Leiste – spielt sich viel besser!",
+    pwaConfirm: "Installieren",
+    pwaLater: "Später erinnern",
+    pwaIosText: "Tippe unten auf <b>„Teilen“</b> (Quadrat mit Pfeil) und dann auf <b>„Zum Home-Bildschirm“</b>.",
+    pwaIosOk: "Verstanden"
   }
 };
 
@@ -268,6 +281,85 @@ function App() {
       }
     };
   }, [lang]);
+
+    // PWA Installations-Popup (mit 24h-Snooze & iOS-Erkennung)
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    if (isStandalone) return;
+
+    const dismissedUntil = localStorage.getItem('pwa_dismissed_until');
+    if (dismissedUntil && Date.now() < Number(dismissedUntil)) return;
+
+    const snoozeOneDay = () => {
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      localStorage.setItem('pwa_dismissed_until', String(Date.now() + oneDayMs));
+    };
+
+    const currentLang = localStorage.getItem('knick_lang') || 'ru';
+    const texts = T[currentLang];
+
+    // 1. iOS (Safari unterstützt kein beforeinstallprompt)
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    if (isIos) {
+      const timer = setTimeout(() => {
+        Swal.fire({
+          title: texts.pwaTitle,
+          html: `${texts.pwaText}<br /><br />${texts.pwaIosText}`,
+          icon: 'info',
+          showCancelButton: true,
+          confirmButtonText: texts.pwaIosOk,
+          cancelButtonText: texts.pwaLater,
+          confirmButtonColor: '#6d28d9',
+          cancelButtonColor: '#4b5563',
+          background: '#1f1128',
+          color: '#ffffff'
+        }).then(() => {
+          snoozeOneDay();
+        });
+      }, 1500);
+
+      return () => clearTimeout(timer);
+    }
+
+    // 2. Android / Desktop (Chrome, Edge, etc.)
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      const deferredPrompt = e;
+
+      Swal.fire({
+        title: texts.pwaTitle,
+        text: texts.pwaText,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: texts.pwaConfirm,
+        cancelButtonText: texts.pwaLater,
+        confirmButtonColor: '#6d28d9',
+        cancelButtonColor: '#4b5563',
+        background: '#1f1128',
+        color: '#ffffff'
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome !== 'accepted') {
+            snoozeOneDay();
+          }
+        } else {
+          snoozeOneDay();
+        }
+      });
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
 
   const joinGame = () => {
     enterFullscreen();
