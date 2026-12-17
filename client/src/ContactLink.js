@@ -22,7 +22,7 @@ export default function ContactLink({ lang = 'ru' }) {
       ) : (
         <div className="contact-options-row">
           <a
-            href="https://t.me/Schlag_anfall"
+            href="https://t.me/Schickoboy"
             target="_blank"
             rel="noopener noreferrer"
             className="contact-opt telegram"
