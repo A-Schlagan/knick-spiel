@@ -137,7 +137,7 @@ const getUserId = () => {
 };
 
 function App() {
-  const [lang, setLang] = useState(() => localStorage.getItem("knick_lang") || "ru");
+  const [lang, setLang] = useState(() => localStorage.getItem("knick_lang") || "de");
   const [name, setName] = useState("");
   const [userId, setUserId] = useState("");
   const [game, setGame] = useState(null);
@@ -299,7 +299,7 @@ function App() {
       localStorage.setItem('pwa_dismissed_until', String(Date.now() + oneDayMs));
     };
 
-    const currentLang = localStorage.getItem('knick_lang') || 'ru';
+    const currentLang = localStorage.getItem('knick_lang') || 'de';
     const texts = T[currentLang];
 
     // 1. iOS (Safari unterstützt kein beforeinstallprompt)
